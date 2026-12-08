@@ -120,7 +120,7 @@ Kubernetesは、OSSと組み合わせて機能を拡張できます。拡張に�
 | データベースの運用 | [CloudNativePG](https://cloudnative-pg.io/), [Vitess](https://vitess.io/) |
 | 機械学習・AIのワークロード | [Kubeflow](https://www.kubeflow.org/), [KServe](https://kserve.github.io/website/) |
 
-このほかのプロジェクトも、[CNCF Landscape](https://landscape.cncf.io/)で一覧できます。
+Kubernetesの拡張に限らず、クラウドネイティブ関連のOSSは[CNCF Landscape](https://landscape.cncf.io/)で分野ごとに一覧できます。
 
 ### 宣言的なオペレーションとInfrastructure as Codeを実現できる
 
