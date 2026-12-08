@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 245" width="840" height="245">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    .w { fill: #ffffff; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="245" rx="8" fill="#ffffff"/>
+
+  <!-- kubectl apply -->
+  <rect x="30" y="16" width="180" height="30" rx="6" fill="#2b3440"/>
+  <text x="120" y="36" class="sm mono w" text-anchor="middle">kubectl apply</text>
+  <line x1="120" y1="46" x2="120" y2="83" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Deployment -->
+  <rect x="30" y="87" width="180" height="72" rx="8" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="120" y="111" class="md b" text-anchor="middle">Deployment</text>
+  <text x="120" y="130" class="sm mono" text-anchor="middle">nginx</text>
+  <text x="120" y="148" class="sm muted" text-anchor="middle">replicas: 3</text>
+
+  <line x1="212" y1="123" x2="286" y2="123" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="249" y="114" class="sm muted" text-anchor="middle">作成</text>
+
+  <!-- ReplicaSet -->
+  <rect x="290" y="87" width="200" height="72" rx="8" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="390" y="111" class="md b" text-anchor="middle">ReplicaSet</text>
+  <text x="390" y="130" class="sm mono" text-anchor="middle">nginx-7c79c4bf97</text>
+  <text x="390" y="148" class="sm muted" text-anchor="middle">replicas: 3</text>
+
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="492" y1="123" x2="576" y2="55"/>
+    <line x1="492" y1="123" x2="576" y2="123"/>
+    <line x1="492" y1="123" x2="576" y2="191"/>
+  </g>
+  <text x="527" y="116" class="sm muted" text-anchor="middle">作成</text>
+
+  <!-- Pod -->
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="580" y="30" width="230" height="50" rx="8"/>
+    <rect x="580" y="98" width="230" height="50" rx="8"/>
+    <rect x="580" y="166" width="230" height="50" rx="8"/>
+  </g>
+  <use xlink:href="#cube" href="#cube" x="592" y="41" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="592" y="109" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="592" y="177" width="28" height="28"/>
+  <text x="632" y="51" class="sm b">Pod</text>
+  <text x="632" y="68" class="sm mono">nginx-7c79c4bf97-8zqxk</text>
+  <text x="632" y="119" class="sm b">Pod</text>
+  <text x="632" y="136" class="sm mono">nginx-7c79c4bf97-kp2lm</text>
+  <text x="632" y="187" class="sm b">Pod</text>
+  <text x="632" y="204" class="sm mono">nginx-7c79c4bf97-x5w9d</text>
+
+  <!-- 作られる順番 -->
+  <g fill="#1f6f8b">
+    <circle cx="30" cy="87" r="11"/>
+    <circle cx="290" cy="87" r="11"/>
+    <circle cx="580" cy="30" r="11"/>
+    <circle cx="580" cy="98" r="11"/>
+    <circle cx="580" cy="166" r="11"/>
+  </g>
+  <g class="sm b w" text-anchor="middle">
+    <text x="30" y="91">1</text>
+    <text x="290" y="91">2</text>
+    <text x="580" y="34">3</text>
+    <text x="580" y="102">3</text>
+    <text x="580" y="170">3</text>
+  </g>
+</svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 880 404" width="880" height="404">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    .w { fill: #ffffff; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <symbol id="db" viewBox="0 0 24 28">
+      <path d="M2 5 V23 A10 4 0 0 0 22 23 V5" fill="#b03a48"/>
+      <ellipse cx="12" cy="5" rx="10" ry="4" fill="#d9707c"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="404" rx="8" fill="#ffffff"/>
+
+  <!-- kubectl -->
+  <circle cx="66" cy="72" r="11" fill="#5c6f7d"/>
+  <path d="M44,114 Q44,88 66,88 Q88,88 88,114 Z" fill="#5c6f7d"/>
+  <text x="66" y="134" class="sm mono" text-anchor="middle">kubectl</text>
+
+  <!-- コントロールプレーン・ノード -->
+  <rect x="150" y="16" width="710" height="164" rx="12" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
+  <text x="162" y="34" class="sm b muted">コントロールプレーン・ノード</text>
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
+    <rect x="164" y="44" width="184" height="42" rx="8"/>
+    <rect x="164" y="116" width="184" height="42" rx="8"/>
+  </g>
+  <text x="256" y="70" class="sm b" text-anchor="middle">kube-controller-manager</text>
+  <text x="256" y="142" class="md b" text-anchor="middle">kube-scheduler</text>
+  <rect x="380" y="72" width="250" height="58" rx="10" fill="#1f6f8b"/>
+  <text x="505" y="106" class="md b w" text-anchor="middle">kube-apiserver</text>
+  <rect x="700" y="72" width="140" height="58" rx="10" fill="#f8eef0" stroke="#b03a48" stroke-width="1.2"/>
+  <use xlink:href="#db" href="#db" x="722" y="87" width="24" height="28"/>
+  <text x="758" y="106" class="md b">etcd</text>
+
+  <!-- ワーカー・ノード -->
+  <g fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2">
+    <rect x="150" y="210" width="345" height="182" rx="12"/>
+    <rect x="515" y="210" width="345" height="182" rx="12"/>
+  </g>
+  <text x="162" y="382" class="sm b muted">ワーカー・ノード（worker-1）</text>
+  <text x="527" y="382" class="sm b muted">ワーカー・ノード（worker-2）</text>
+
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
+    <rect x="165" y="236" width="145" height="40" rx="8"/>
+    <rect x="335" y="236" width="145" height="40" rx="8"/>
+    <rect x="530" y="236" width="145" height="40" rx="8"/>
+    <rect x="700" y="236" width="145" height="40" rx="8"/>
+  </g>
+  <g class="md b" text-anchor="middle">
+    <text x="237.5" y="261">kubelet</text>
+    <text x="407.5" y="261">kube-proxy</text>
+    <text x="602.5" y="261">kubelet</text>
+    <text x="772.5" y="261">kube-proxy</text>
+  </g>
+
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="165" y="300" width="145" height="48" rx="8"/>
+    <rect x="530" y="300" width="145" height="48" rx="8"/>
+  </g>
+  <g class="sm b" text-anchor="middle">
+    <text x="237.5" y="328">コンテナ・ランタイム</text>
+    <text x="602.5" y="328">コンテナ・ランタイム</text>
+  </g>
+
+  <g fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4">
+    <rect x="335" y="300" width="145" height="48" rx="24"/>
+    <rect x="700" y="300" width="145" height="48" rx="24"/>
+  </g>
+  <use xlink:href="#cube" href="#cube" x="359" y="311" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="395" y="311" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="431" y="311" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="741" y="311" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="777" y="311" width="26" height="26"/>
+  <g class="sm" text-anchor="middle">
+    <text x="407.5" y="366">Pod</text>
+    <text x="772.5" y="366">Pod</text>
+  </g>
+
+  <!-- ノード内のやりとり -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="237.5" y1="278" x2="237.5" y2="297"/>
+    <line x1="602.5" y1="278" x2="602.5" y2="297"/>
+    <line x1="311" y1="324" x2="332" y2="324"/>
+    <line x1="676" y1="324" x2="697" y2="324"/>
+  </g>
+
+  <!-- kube-apiserverとのやりとり -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="96" y1="101" x2="376" y2="101"/>
+    <line x1="350" y1="72" x2="376" y2="88"/>
+    <line x1="350" y1="130" x2="376" y2="114"/>
+    <line x1="237.5" y1="234" x2="420" y2="133"/>
+    <line x1="407.5" y1="234" x2="470" y2="133"/>
+    <line x1="602.5" y1="234" x2="540" y2="133"/>
+    <line x1="772.5" y1="234" x2="590" y2="133"/>
+    <line x1="632" y1="101" x2="696" y2="101"/>
+  </g>
+</svg>

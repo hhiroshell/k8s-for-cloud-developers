@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 860 305" width="860" height="305">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="305" rx="8" fill="#ffffff"/>
+
+  <!-- kube-controller-manager -->
+  <rect x="155" y="16" width="535" height="88" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="167" y="34" class="sm b muted">kube-controller-manager</text>
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
+    <rect x="175" y="44" width="200" height="46" rx="8"/>
+    <rect x="470" y="44" width="200" height="46" rx="8"/>
+  </g>
+  <text x="275" y="72" class="md b" text-anchor="middle">Deploymentコントローラー</text>
+  <text x="570" y="72" class="md b" text-anchor="middle">ReplicaSetコントローラー</text>
+
+  <!-- kube-apiserver -->
+  <rect x="20" y="130" width="830" height="162" rx="10" fill="#f6f8fa" stroke="#9fb2bf" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="34" y="282" class="sm b muted">kube-apiserverが保持するオブジェクト</text>
+
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="40" y="176" width="180" height="80" rx="8"/>
+    <rect x="320" y="176" width="200" height="80" rx="8"/>
+    <rect x="622" y="146" width="220" height="44" rx="8"/>
+    <rect x="622" y="194" width="220" height="44" rx="8"/>
+    <rect x="622" y="242" width="220" height="44" rx="8"/>
+  </g>
+  <text x="130" y="200" class="md b" text-anchor="middle">Deployment</text>
+  <text x="130" y="220" class="sm mono" text-anchor="middle">nginx</text>
+  <text x="130" y="240" class="sm muted" text-anchor="middle">image: nginx:1.27</text>
+  <text x="420" y="200" class="md b" text-anchor="middle">ReplicaSet</text>
+  <text x="420" y="220" class="sm mono" text-anchor="middle">nginx-7c79c4bf97</text>
+  <text x="420" y="240" class="sm muted" text-anchor="middle">replicas: 3</text>
+  <use xlink:href="#cube" href="#cube" x="632" y="155" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="632" y="203" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="632" y="251" width="26" height="26"/>
+  <text x="668" y="164" class="sm b">Pod</text>
+  <text x="668" y="181" class="sm mono">nginx-7c79c4bf97-8zqxk</text>
+  <text x="668" y="212" class="sm b">Pod</text>
+  <text x="668" y="229" class="sm mono">nginx-7c79c4bf97-kp2lm</text>
+  <text x="668" y="260" class="sm b">Pod</text>
+  <text x="668" y="277" class="sm mono">nginx-7c79c4bf97-x5w9d</text>
+
+  <!-- 観察 -->
+  <g stroke="#4a5a66" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)">
+    <line x1="150" y1="174" x2="215" y2="94"/>
+    <line x1="445" y1="174" x2="510" y2="94"/>
+  </g>
+  <text x="188" y="142" class="sm muted">観察</text>
+  <text x="494" y="142" class="sm muted">観察</text>
+
+  <!-- 調整 -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="335" y1="94" x2="395" y2="172"/>
+    <line x1="630" y1="94" x2="690" y2="142"/>
+  </g>
+  <text x="372" y="128" class="sm muted">作成・更新</text>
+  <text x="668" y="112" class="sm muted">作成・削除</text>
+</svg>
