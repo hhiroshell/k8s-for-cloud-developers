@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 280" width="820" height="280">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .ok { fill: #2e9e5b; font-weight: bold; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <symbol id="db" viewBox="0 0 24 28">
+      <path d="M2 5 V23 A10 4 0 0 0 22 23 V5" fill="#b03a48"/>
+      <ellipse cx="12" cy="5" rx="10" ry="4" fill="#d9707c"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="280" rx="8" fill="#ffffff"/>
+
+  <!-- manifestファイル -->
+  <path d="M20,40 H276 L300,64 V230 H20 Z" fill="#ffffff" stroke="#5c6f7d" stroke-width="1.5"/>
+  <path d="M276,40 V64 H300" fill="none" stroke="#5c6f7d" stroke-width="1.5"/>
+  <text x="40" y="72" class="md b">manifestファイル</text>
+  <text x="40" y="92" class="sm muted">あるべき状態を記述する</text>
+  <text x="40" y="126" class="md"><tspan class="ok">✓</tspan> アプリ × 3</text>
+  <text x="40" y="153" class="md"><tspan class="ok">✓</tspan> データストア × 2</text>
+  <text x="40" y="180" class="md"><tspan class="ok">✓</tspan> アプリ → データストアの通信を許可</text>
+  <text x="40" y="207" class="md"><tspan class="ok">✓</tspan> …</text>
+
+  <!-- 適用 -->
+  <line x1="310" y1="135" x2="452" y2="135" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="381" y="124" class="sm" text-anchor="middle">Kubernetesに適用</text>
+
+  <!-- クラスター -->
+  <rect x="462" y="30" width="338" height="220" rx="14" fill="#dde6ec"/>
+  <text x="631" y="236" class="md b" text-anchor="middle" style="fill:#3b4a55">Kubernetesクラスター</text>
+
+  <rect x="482" y="110" width="140" height="56" rx="28" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="552" y="100" class="sm" text-anchor="middle">アプリ × 3</text>
+  <use xlink:href="#cube" href="#cube" x="502" y="124" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="538" y="124" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="574" y="124" width="28" height="28"/>
+
+  <rect x="690" y="110" width="92" height="56" rx="28" fill="#f8eef0" stroke="#b03a48" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="736" y="100" class="sm" text-anchor="middle">データストア × 2</text>
+  <use xlink:href="#db" href="#db" x="707" y="124" width="24" height="28"/>
+  <use xlink:href="#db" href="#db" x="741" y="124" width="24" height="28"/>
+
+  <line x1="624" y1="138" x2="686" y2="138" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="655" y="186" class="sm" text-anchor="middle">通信を許可</text>
+</svg>

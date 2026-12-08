@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 160" width="820" height="160">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .md { font-size: 14px; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="160" rx="8" fill="#ffffff"/>
+
+  <g fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4">
+    <rect x="40" y="40" width="180" height="60" rx="30"/>
+    <rect x="320" y="40" width="180" height="60" rx="30"/>
+    <rect x="600" y="40" width="180" height="60" rx="30"/>
+  </g>
+
+  <!-- 正常 -->
+  <use xlink:href="#cube" href="#cube" x="64" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="100" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="136" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="172" y="56" width="28" height="28"/>
+
+  <!-- 障害発生 -->
+  <use xlink:href="#cube" href="#cube" x="344" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="380" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="416" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="452" y="56" width="28" height="28" opacity="0.3"/>
+  <g stroke="#d9363e" stroke-width="3.5" stroke-linecap="round">
+    <line x1="457" y1="61" x2="475" y2="79"/>
+    <line x1="475" y1="61" x2="457" y2="79"/>
+  </g>
+
+  <!-- 復旧 -->
+  <use xlink:href="#cube" href="#cube" x="624" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="660" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="696" y="56" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="732" y="56" width="28" height="28"/>
+  <g fill="none" stroke="#2e9e5b" stroke-width="1.8" stroke-dasharray="4 3">
+    <circle cx="746" cy="70" r="17"/>
+  </g>
+
+  <line x1="228" y1="70" x2="312" y2="70" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="508" y1="70" x2="592" y2="70" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="130" y="132" class="md" text-anchor="middle">4つ動いている</text>
+  <text x="410" y="132" class="md" text-anchor="middle">1つが障害で停止</text>
+  <text x="690" y="132" class="md" text-anchor="middle">自動で新たに起動</text>
+</svg>
