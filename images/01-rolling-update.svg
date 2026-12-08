@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 170" width="820" height="170">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 864 170" width="864" height="170">
   <style>
     text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
     .sm { font-size: 12px; }
@@ -21,7 +21,7 @@
     </marker>
   </defs>
 
-  <rect width="820" height="170" rx="8" fill="#ffffff"/>
+  <rect width="864" height="170" rx="8" fill="#ffffff"/>
 
   <!-- 凡例 -->
   <use xlink:href="#cube" href="#cube" x="20" y="14" width="20" height="20"/>
@@ -31,9 +31,9 @@
 
   <g fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4">
     <rect x="20" y="60" width="160" height="56" rx="28"/>
-    <rect x="230" y="60" width="160" height="56" rx="28"/>
-    <rect x="440" y="60" width="160" height="56" rx="28"/>
-    <rect x="650" y="60" width="160" height="56" rx="28"/>
+    <rect x="230" y="60" width="194" height="56" rx="28"/>
+    <rect x="474" y="60" width="160" height="56" rx="28"/>
+    <rect x="684" y="60" width="160" height="56" rx="28"/>
   </g>
 
   <!-- 更新前 -->
@@ -42,31 +42,32 @@
   <use xlink:href="#cube" href="#cube" x="103" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="137" y="74" width="28" height="28"/>
 
-  <!-- 1つ目 -->
+  <!-- 新バージョンを起動 -->
   <use xlink:href="#cube2" href="#cube2" x="245" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="279" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="313" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="347" y="74" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="381" y="74" width="28" height="28"/>
 
-  <!-- 2つ目 -->
-  <use xlink:href="#cube2" href="#cube2" x="455" y="74" width="28" height="28"/>
+  <!-- 旧バージョンを停止 -->
   <use xlink:href="#cube2" href="#cube2" x="489" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="523" y="74" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="557" y="74" width="28" height="28"/>
+  <use xlink:href="#cube" href="#cube" x="591" y="74" width="28" height="28"/>
 
-  <!-- 完了 -->
-  <use xlink:href="#cube2" href="#cube2" x="665" y="74" width="28" height="28"/>
+  <!-- 更新完了 -->
   <use xlink:href="#cube2" href="#cube2" x="699" y="74" width="28" height="28"/>
   <use xlink:href="#cube2" href="#cube2" x="733" y="74" width="28" height="28"/>
   <use xlink:href="#cube2" href="#cube2" x="767" y="74" width="28" height="28"/>
+  <use xlink:href="#cube2" href="#cube2" x="801" y="74" width="28" height="28"/>
 
   <line x1="186" y1="88" x2="224" y2="88" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="396" y1="88" x2="434" y2="88" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="606" y1="88" x2="644" y2="88" stroke="#4a5a66" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-  <text x="625" y="78" class="sm muted" text-anchor="middle">…</text>
+  <line x1="430" y1="88" x2="468" y2="88" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="88" x2="678" y2="88" stroke="#4a5a66" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="659" y="78" class="sm muted" text-anchor="middle">…</text>
 
   <text x="100" y="146" class="md" text-anchor="middle">更新前</text>
-  <text x="310" y="146" class="md" text-anchor="middle">1つ目を置き換え</text>
-  <text x="520" y="146" class="md" text-anchor="middle">2つ目を置き換え</text>
-  <text x="730" y="146" class="md" text-anchor="middle">更新完了</text>
+  <text x="327" y="146" class="md" text-anchor="middle">新バージョンを起動</text>
+  <text x="554" y="146" class="md" text-anchor="middle">旧バージョンを停止</text>
+  <text x="764" y="146" class="md" text-anchor="middle">更新完了</text>
 </svg>

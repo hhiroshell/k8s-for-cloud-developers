@@ -31,11 +31,9 @@
   <!-- 障害発生 -->
   <use xlink:href="#cube" href="#cube" x="344" y="56" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="380" y="56" width="28" height="28"/>
-  <use xlink:href="#cube" href="#cube" x="416" y="56" width="28" height="28" opacity="0.3"/>
+  <use xlink:href="#cube" href="#cube" x="416" y="56" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="452" y="56" width="28" height="28" opacity="0.3"/>
   <g stroke="#d9363e" stroke-width="3.5" stroke-linecap="round">
-    <line x1="421" y1="61" x2="439" y2="79"/>
-    <line x1="439" y1="61" x2="421" y2="79"/>
     <line x1="457" y1="61" x2="475" y2="79"/>
     <line x1="475" y1="61" x2="457" y2="79"/>
   </g>
@@ -46,7 +44,6 @@
   <use xlink:href="#cube" href="#cube" x="696" y="56" width="28" height="28"/>
   <use xlink:href="#cube" href="#cube" x="732" y="56" width="28" height="28"/>
   <g fill="none" stroke="#2e9e5b" stroke-width="1.8" stroke-dasharray="4 3">
-    <circle cx="710" cy="70" r="17"/>
     <circle cx="746" cy="70" r="17"/>
   </g>
 
@@ -54,6 +51,6 @@
   <line x1="508" y1="70" x2="592" y2="70" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
 
   <text x="130" y="132" class="md" text-anchor="middle">4つ動いている</text>
-  <text x="410" y="132" class="md" text-anchor="middle">2つが障害で停止</text>
+  <text x="410" y="132" class="md" text-anchor="middle">1つが障害で停止</text>
   <text x="690" y="132" class="md" text-anchor="middle">自動で新たに起動</text>
 </svg>
