@@ -3,7 +3,7 @@
 
 ## ライセンス
 
-© 2026 Hiroshi Hayakawa
+© 2026 Hiroshi Hayakawa (hhiroshell)
 
 このリポジトリの内容は、[クリエイティブ・コモンズ 表示 4.0 国際 ライセンス（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で提供します。
 
