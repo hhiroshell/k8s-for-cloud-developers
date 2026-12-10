@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 880 560" width="880" height="560">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 880 604" width="880" height="604">
   <style>
     text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
     .sm { font-size: 12px; }
@@ -23,7 +23,7 @@
     </marker>
   </defs>
 
-  <rect width="880" height="560" rx="8" fill="#ffffff"/>
+  <rect width="880" height="604" rx="8" fill="#ffffff"/>
 
   <!-- kubectl -->
   <circle cx="440" cy="22" r="9" fill="#5c6f7d"/>
@@ -31,92 +31,99 @@
   <text x="468" y="46" class="sm mono">kubectl</text>
 
   <!-- コントロールプレーン・ノード -->
-  <rect x="20" y="76" width="840" height="168" rx="12" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
+  <rect x="20" y="76" width="840" height="212" rx="12" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
   <text x="32" y="94" class="sm b muted">コントロールプレーン・ノード</text>
-  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
-    <rect x="40" y="110" width="200" height="42" rx="8"/>
-    <rect x="40" y="180" width="200" height="42" rx="8"/>
+  <rect x="40" y="104" width="232" height="112" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="156" y="123" class="sm b" text-anchor="middle">kube-controller-manager</text>
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.2">
+    <rect x="52" y="132" width="208" height="26" rx="6"/>
+    <rect x="52" y="164" width="208" height="26" rx="6"/>
   </g>
-  <text x="140" y="136" class="sm b" text-anchor="middle">kube-controller-manager</text>
-  <text x="140" y="206" class="md b" text-anchor="middle">kube-scheduler</text>
-  <rect x="315" y="136" width="250" height="58" rx="10" fill="#1f6f8b"/>
-  <text x="440" y="170" class="md b w" text-anchor="middle">kube-apiserver</text>
-  <rect x="660" y="136" width="160" height="58" rx="10" fill="#f8eef0" stroke="#b03a48" stroke-width="1.2"/>
-  <use xlink:href="#db" href="#db" x="690" y="151" width="24" height="28"/>
-  <text x="726" y="170" class="md b">etcd</text>
+  <g class="sm" text-anchor="middle">
+    <text x="156" y="150">Deploymentコントローラー</text>
+    <text x="156" y="182">ReplicaSetコントローラー</text>
+  </g>
+  <text x="156" y="207" class="sm muted" text-anchor="middle">ほか多数のコントローラー</text>
+  <rect x="40" y="230" width="232" height="42" rx="8" fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="156" y="256" class="md b" text-anchor="middle">kube-scheduler</text>
+  <rect x="315" y="160" width="250" height="58" rx="10" fill="#1f6f8b"/>
+  <text x="440" y="194" class="md b w" text-anchor="middle">kube-apiserver</text>
+  <rect x="660" y="160" width="160" height="58" rx="10" fill="#f8eef0" stroke="#b03a48" stroke-width="1.2"/>
+  <use xlink:href="#db" href="#db" x="690" y="175" width="24" height="28"/>
+  <text x="726" y="194" class="md b">etcd</text>
 
   <!-- ワーカー・ノード -->
   <g fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2">
-    <rect x="20" y="274" width="410" height="272" rx="12"/>
-    <rect x="450" y="274" width="410" height="272" rx="12"/>
+    <rect x="20" y="318" width="410" height="272" rx="12"/>
+    <rect x="450" y="318" width="410" height="272" rx="12"/>
   </g>
-  <text x="32" y="536" class="sm b muted">ワーカー・ノード（worker-1）</text>
-  <text x="462" y="536" class="sm b muted">ワーカー・ノード（worker-2）</text>
+  <text x="32" y="580" class="sm b muted">ワーカー・ノード（worker-1）</text>
+  <text x="462" y="580" class="sm b muted">ワーカー・ノード（worker-2）</text>
 
   <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
-    <rect x="40" y="300" width="170" height="40" rx="8"/>
-    <rect x="240" y="300" width="170" height="40" rx="8"/>
-    <rect x="470" y="300" width="170" height="40" rx="8"/>
-    <rect x="670" y="300" width="170" height="40" rx="8"/>
+    <rect x="40" y="344" width="170" height="40" rx="8"/>
+    <rect x="240" y="344" width="170" height="40" rx="8"/>
+    <rect x="470" y="344" width="170" height="40" rx="8"/>
+    <rect x="670" y="344" width="170" height="40" rx="8"/>
   </g>
   <g class="md b" text-anchor="middle">
-    <text x="125" y="325">kubelet</text>
-    <text x="325" y="325">kube-proxy</text>
-    <text x="555" y="325">kubelet</text>
-    <text x="755" y="325">kube-proxy</text>
+    <text x="125" y="369">kubelet</text>
+    <text x="325" y="369">kube-proxy</text>
+    <text x="555" y="369">kubelet</text>
+    <text x="755" y="369">kube-proxy</text>
   </g>
 
   <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
-    <rect x="40" y="370" width="170" height="44" rx="8"/>
-    <rect x="470" y="370" width="170" height="44" rx="8"/>
+    <rect x="40" y="414" width="170" height="44" rx="8"/>
+    <rect x="470" y="414" width="170" height="44" rx="8"/>
   </g>
   <g class="sm b" text-anchor="middle">
-    <text x="125" y="397">コンテナ・ランタイム</text>
-    <text x="555" y="397">コンテナ・ランタイム</text>
+    <text x="125" y="441">コンテナ・ランタイム</text>
+    <text x="555" y="441">コンテナ・ランタイム</text>
   </g>
 
   <!-- 実際の状態: Podとネットワーク設定 -->
   <g fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4">
-    <rect x="40" y="444" width="170" height="64" rx="24"/>
-    <rect x="470" y="444" width="170" height="64" rx="24"/>
-    <rect x="240" y="370" width="170" height="54" rx="8"/>
-    <rect x="670" y="370" width="170" height="54" rx="8"/>
+    <rect x="40" y="488" width="170" height="64" rx="24"/>
+    <rect x="470" y="488" width="170" height="64" rx="24"/>
+    <rect x="240" y="414" width="170" height="54" rx="8"/>
+    <rect x="670" y="414" width="170" height="54" rx="8"/>
   </g>
-  <use xlink:href="#cube" href="#cube" x="69" y="452" width="26" height="26"/>
-  <use xlink:href="#cube" href="#cube" x="112" y="452" width="26" height="26"/>
-  <use xlink:href="#cube" href="#cube" x="155" y="452" width="26" height="26"/>
-  <use xlink:href="#cube" href="#cube" x="520" y="452" width="26" height="26"/>
-  <use xlink:href="#cube" href="#cube" x="564" y="452" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="69" y="496" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="112" y="496" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="155" y="496" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="520" y="496" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="564" y="496" width="26" height="26"/>
   <g class="sm" text-anchor="middle">
-    <text x="125" y="497">Pod</text>
-    <text x="555" y="497">Pod</text>
-    <text x="325" y="393" class="b">ネットワーク設定</text>
-    <text x="755" y="393" class="b">ネットワーク設定</text>
+    <text x="125" y="541">Pod</text>
+    <text x="555" y="541">Pod</text>
+    <text x="325" y="437" class="b">ネットワーク設定</text>
+    <text x="755" y="437" class="b">ネットワーク設定</text>
   </g>
   <g class="sm muted" text-anchor="middle">
-    <text x="325" y="412">（iptablesなど）</text>
-    <text x="755" y="412">（iptablesなど）</text>
+    <text x="325" y="456">（iptablesなど）</text>
+    <text x="755" y="456">（iptablesなど）</text>
   </g>
 
   <!-- ノード内のやりとり -->
   <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
-    <line x1="125" y1="342" x2="125" y2="366"/>
-    <line x1="125" y1="416" x2="125" y2="440"/>
-    <line x1="325" y1="342" x2="325" y2="366"/>
-    <line x1="555" y1="342" x2="555" y2="366"/>
-    <line x1="555" y1="416" x2="555" y2="440"/>
-    <line x1="755" y1="342" x2="755" y2="366"/>
+    <line x1="125" y1="386" x2="125" y2="410"/>
+    <line x1="125" y1="460" x2="125" y2="484"/>
+    <line x1="325" y1="386" x2="325" y2="410"/>
+    <line x1="555" y1="386" x2="555" y2="410"/>
+    <line x1="555" y1="460" x2="555" y2="484"/>
+    <line x1="755" y1="386" x2="755" y2="410"/>
   </g>
 
   <!-- kube-apiserverとのやりとり -->
   <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
-    <line x1="440" y1="60" x2="440" y2="132"/>
-    <line x1="242" y1="131" x2="311" y2="153"/>
-    <line x1="242" y1="201" x2="311" y2="179"/>
-    <line x1="125" y1="298" x2="345" y2="197"/>
-    <line x1="325" y1="298" x2="405" y2="197"/>
-    <line x1="555" y1="298" x2="475" y2="197"/>
-    <line x1="755" y1="298" x2="535" y2="197"/>
-    <line x1="567" y1="165" x2="656" y2="165"/>
+    <line x1="440" y1="60" x2="440" y2="156"/>
+    <line x1="274" y1="160" x2="311" y2="180"/>
+    <line x1="274" y1="251" x2="311" y2="202"/>
+    <line x1="125" y1="342" x2="345" y2="221"/>
+    <line x1="325" y1="342" x2="405" y2="221"/>
+    <line x1="555" y1="342" x2="475" y2="221"/>
+    <line x1="755" y1="342" x2="535" y2="221"/>
+    <line x1="567" y1="189" x2="656" y2="189"/>
   </g>
 </svg>

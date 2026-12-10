@@ -38,16 +38,15 @@
   <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
     <rect x="446" y="54" width="318" height="46" rx="8"/>
     <rect x="446" y="174" width="318" height="46" rx="8"/>
-    <rect x="446" y="280" width="318" height="74" rx="8"/>
+    <rect x="446" y="288" width="318" height="54" rx="8"/>
   </g>
   <text x="460" y="82" class="md b">Deployment</text>
   <text x="560" y="82" class="sm mono">nginx</text>
   <text x="460" y="202" class="md b">ReplicaSet</text>
   <text x="560" y="202" class="sm mono">nginx-5d8f9c6b7d</text>
-  <text x="460" y="302" class="md b">Pod</text>
-  <text x="500" y="302" class="sm mono">nginx-5d8f9c6b7d-2tq8n</text>
-  <text x="460" y="324" class="sm mono">spec.nodeName: <tspan class="hl">worker-2</tspan></text>
-  <text x="460" y="344" class="sm">コンテナの状態: <tspan class="hl">Running</tspan></text>
+  <text x="460" y="310" class="md b">Pod</text>
+  <text x="500" y="310" class="sm mono">nginx-5d8f9c6b7d-2tq8n</text>
+  <text x="460" y="331" class="sm mono">spec.nodeName: <tspan class="hl">worker-2</tspan></text>
 
   <!-- ノード -->
   <rect x="20" y="410" width="760" height="100" rx="10" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
@@ -66,7 +65,7 @@
     <line x1="252" y1="77" x2="442" y2="77"/>
     <line x1="252" y1="197" x2="442" y2="197"/>
     <line x1="252" y1="306" x2="442" y2="306"/>
-    <line x1="610" y1="438" x2="610" y2="358"/>
+    <line x1="662" y1="438" x2="662" y2="346"/>
   </g>
   <g class="sm muted" text-anchor="middle">
     <text x="347" y="69">参照</text>
@@ -77,9 +76,8 @@
   <!-- 調整 -->
   <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
     <line x1="252" y1="92" x2="442" y2="178"/>
-    <line x1="252" y1="212" x2="442" y2="288"/>
+    <line x1="252" y1="212" x2="442" y2="294"/>
     <line x1="252" y1="328" x2="442" y2="328"/>
-    <line x1="712" y1="438" x2="712" y2="358"/>
     <line x1="558" y1="463" x2="454" y2="463"/>
     <line x1="298" y1="463" x2="264" y2="463"/>
   </g>
@@ -89,24 +87,21 @@
     <circle cx="322" cy="150" r="10"/>
     <circle cx="322" cy="270" r="10"/>
     <circle cx="322" cy="346" r="10"/>
-    <circle cx="626" cy="398" r="10"/>
+    <circle cx="678" cy="398" r="10"/>
     <circle cx="490" cy="451" r="10"/>
-    <circle cx="728" cy="398" r="10"/>
   </g>
   <g class="sm b w" text-anchor="middle">
     <text x="322" y="154">1</text>
     <text x="322" y="274">2</text>
     <text x="322" y="350">3</text>
-    <text x="626" y="402">4</text>
+    <text x="678" y="402">4</text>
     <text x="490" y="455">5</text>
-    <text x="728" y="402">6</text>
   </g>
   <g class="sm">
     <text x="336" y="154">作成</text>
     <text x="336" y="274">作成</text>
     <text x="336" y="350">割り当て</text>
-    <text x="640" y="402">参照</text>
+    <text x="692" y="402">参照</text>
     <text x="504" y="455">起動</text>
-    <text x="742" y="402">記録</text>
   </g>
 </svg>

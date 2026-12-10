@@ -66,11 +66,10 @@
   <!-- 調整 -->
   <g stroke="#4a5a66" stroke-width="1.5" fill="none">
     <line x1="252" y1="92" x2="442" y2="176" marker-end="url(#arrow)"/>
-    <polyline points="252,212 390,320"/>
-    <line x1="390" y1="320" x2="442" y2="274" marker-end="url(#arrow)"/>
-    <line x1="390" y1="320" x2="442" y2="320" marker-end="url(#arrow)"/>
-    <line x1="390" y1="320" x2="442" y2="366" marker-end="url(#arrow)"/>
+    <line x1="252" y1="212" x2="442" y2="274" marker-end="url(#arrow)"/>
+    <line x1="252" y1="212" x2="442" y2="320" marker-end="url(#arrow)"/>
+    <line x1="252" y1="212" x2="442" y2="366" marker-end="url(#arrow)"/>
   </g>
   <text x="352" y="124" class="sm muted">作成・更新</text>
-  <text x="250" y="268" class="sm muted">作成・削除</text>
+  <text x="318" y="226" class="sm muted">作成・削除</text>
 </svg>

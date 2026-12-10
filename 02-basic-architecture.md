@@ -264,14 +264,14 @@ metadata:
 Kubernetesのクラスターを構成するサーバーを、ノードと呼びます。Podのコンテナを実際にノードで動かすまでには、さらに2つのコンポーネントが関わります。
 
 - **kube-scheduler**: 動かすノードがまだ決まっていないPodを観察し、リソースに空きのあるノードを選んで、Podの`spec.nodeName`に書き込みます。
-- **kubelet**: 各ノードで動くエージェントです。自分のノードが`spec.nodeName`に書かれたPodをあるべき状態として参照し、コンテナ・ランタイム（containerdなど）を通じてコンテナを起動します。起動したコンテナの状態は、利用者が確認できるようにPodに記録します。
+- **kubelet**: 各ノードで動くエージェントです。自分のノードが`spec.nodeName`に書かれたPodをあるべき状態として参照し、コンテナ・ランタイム（containerdなど）を通じてコンテナを起動します。
 
 これらも、Reconciliationループで動いています。kube-schedulerにとってのあるべき状態は「すべてのPodの動かす先が決まっている」こと、kubeletにとっては「自分のノードに割り当てられたPodのコンテナが動いている」ことです。
 
 > [!NOTE]
 > kube-schedulerは、コントローラーとしては少し特殊な例です。ほかのコントローラーは、担当するオブジェクトをあるべき状態として参照しますが、kube-schedulerの「すべてのPodの動かす先が決まっている」というあるべき状態は、Kubernetesのオブジェクトとしてはどこにも書かれていません。kube-scheduler自身が、この状態を目指すように作られています。
 
-![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動し、コンテナの状態をPodに記録する様子。上から下へ時系列に並べ、各ステップに1から6の番号を振っている](images/02-node-chain.svg)
+![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動する様子。上から下へ時系列に並べ、各ステップに1から5の番号を振っている](images/02-node-chain.svg)
 
 図の流れを順に追うと、次のようになります。
 
@@ -280,7 +280,6 @@ Kubernetesのクラスターを構成するサーバーを、ノードと呼び�
 3. kube-schedulerが、ノードの決まっていないPodを見つけ、ノード（worker-2）を割り当てる
 4. worker-2のkubeletが、自分のノードに割り当てられたPodを見つける
 5. kubeletが、コンテナ・ランタイムを通じてコンテナを起動する
-6. kubeletが、コンテナの状態をPodに記録する
 
 後半の流れは、Podのイベントから確かめられます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
 
@@ -317,19 +316,23 @@ kubeletもReconciliationループで動いているので、コンテナが異�
 
 ここまでに登場したコンポーネントを、Kubernetesのアーキテクチャ図に配置してみます。
 
-![コントロールプレーン・ノードでkube-apiserver、etcd、kube-controller-manager、kube-schedulerが、各ワーカー・ノードでkubelet、kube-proxy、コンテナ・ランタイム、Podが動き、kube-proxyがノードのネットワーク設定を操作している。クラスターの外のkubectlを含むすべてのコンポーネントがkube-apiserverとやりとりしている構成図](images/02-architecture.svg)
+![コントロールプレーン・ノードでkube-apiserver、etcd、DeploymentコントローラーやReplicaSetコントローラーを含むkube-controller-manager、kube-schedulerが、各ワーカー・ノードでkubelet、kube-proxy、コンテナ・ランタイム、Podが動き、kube-proxyがノードのネットワーク設定を操作している。クラスターの外のkubectlを含むすべてのコンポーネントがkube-apiserverとやりとりしている構成図](images/02-architecture.svg)
 
-Kubernetesのクラスターは、クラスター全体を管理するコントロールプレーンと、ワークロード（アプリのPod）を動かすワーカー・ノードに分かれます。コントロールプレーンのコンポーネントを動かすノードを、コントロールプレーン・ノードと呼びます。それぞれのコンポーネントの役割は次のとおりです。
+Kubernetesのクラスターは、クラスター全体を管理するコントロールプレーンと、ワークロード（アプリのPod）を動かすワーカー・ノードに分かれます。コントロールプレーンは、kube-apiserver、etcd、kube-controller-manager、kube-schedulerの4つのコンポーネントで構成されます。これらのコンポーネントを動かすノードを、コントロールプレーン・ノードと呼びます。
+
+一方、kubelet、kube-proxy、コンテナ・ランタイムは、ワーカー・ノードだけでなく、コントロールプレーン・ノードを含むすべてのノードで動くのが一般的です。図では省略していますが、コントロールプレーン・ノードでもこれらが動いています。
+
+それぞれのコンポーネントの役割は次のとおりです。
 
 | コンポーネント | 動く場所 | 役割 |
 |---|---|---|
-| kube-apiserver | コントロールプレーン | オブジェクトを保持し、ほかのコンポーネントやkubectlに読み書きのAPIを提供する |
-| etcd | コントロールプレーン | オブジェクトのデータを保存するデータストア |
-| kube-controller-manager | コントロールプレーン | DeploymentコントローラーやReplicaSetコントローラーなど、たくさんのコントローラーをまとめて動かす |
-| kube-scheduler | コントロールプレーン | Podを動かすノードを決める |
-| kubelet | 各ノード | 自分のノードに割り当てられたPodのコンテナを、コンテナ・ランタイムを通じて動かす |
-| kube-proxy | 各ノード | Serviceへの通信がPodに届くように、ノードのネットワークを設定する |
-| コンテナ・ランタイム | 各ノード | コンテナを実際に起動・停止する（containerdなど） |
+| kube-apiserver | コントロールプレーン・ノード | オブジェクトを保持し、ほかのコンポーネントやkubectlに読み書きのAPIを提供する |
+| etcd | コントロールプレーン・ノード | オブジェクトのデータを保存するデータストア |
+| kube-controller-manager | コントロールプレーン・ノード | DeploymentコントローラーやReplicaSetコントローラーなど、たくさんのコントローラーをまとめて動かす |
+| kube-scheduler | コントロールプレーン・ノード | Podを動かすノードを決める |
+| kubelet | すべてのノード | 自分のノードに割り当てられたPodのコンテナを、コンテナ・ランタイムを通じて動かす |
+| kube-proxy | すべてのノード | Serviceへの通信がPodに届くように、ノードのネットワークを設定する |
+| コンテナ・ランタイム | すべてのノード | コンテナを実際に起動・停止する（containerdなど） |
 
 ここまでに登場したDeploymentコントローラーやReplicaSetコントローラーは、kube-controller-managerというプログラムの中で動いています。Kubernetesに組み込まれているたくさんのコントローラーは、kube-controller-managerにまとめられ、1つのプログラムとして動いています。
 
@@ -363,8 +366,7 @@ kube-apiserver、etcd、kube-controller-manager、kube-schedulerはコントロ�
 アーキテクチャ図の矢印は、ノードの中のものとetcdへのものを除いて、すべてkube-apiserverに向かっています。コンポーネント同士が直接指示を出し合うことはありません。ここまで見てきたとおり、各コンポーネントは次のように動いています。
 
 1. kube-apiserverからオブジェクトを読んで、あるべき状態と実際の状態を観察する
-2. 差分があれば調整する
-3. 調整の結果を、kube-apiserverを通じてオブジェクトに書き込む
+2. 差分があれば調整する。調整する対象がオブジェクトであれば、kube-apiserverを通じて書き込む
 
 たとえば、ReplicaSetコントローラーがkube-schedulerに「このPodを配置して」と頼むことはありません。Podのオブジェクトを作るだけです。kube-schedulerは、ノードの決まっていないPodがあることに気づいて、自分の仕事をします。kubeletも同様に、自分のノードに割り当てられたPodに気づいて、自分の仕事をします。なお、観察といっても、数秒おきに問い合わせているわけではありません。各コンポーネントは、オブジェクトに変更があったら通知するようkube-apiserverに頼んでおき（watch）、通知を受けるとすぐに動きます。
 
