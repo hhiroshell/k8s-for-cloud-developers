@@ -90,9 +90,11 @@ Reconciliation（調整）ループは、与えられたあるべき状態（Des
 
 身近な例が、エアコンの温度調節です。設定温度を24℃にすると、エアコンは室温を測って設定温度と比べ、室温が21℃なら暖房を強め、24℃に近づいたら弱めます。エアコンは、動いている間ずっとこれを繰り返しています。この例では、設定温度があるべき状態、測った室温が実際の状態です。
 
-![Reconciliationループが、実際の状態を観察し、あるべき状態と比較し、差分があれば実際の状態を調整する、という3つのステップを繰り返す様子](images/02-reconciliation-loop.svg)
+Reconciliationループを実行するものを、コントローラーと呼びます。エアコンの例では、エアコンそのものがコントローラーにあたります。
 
-Reconciliationループは、次の3つのステップを繰り返します。
+![コントローラーが、①実際の状態を観察し、②あるべき状態を参照して実際の状態と比較し、③差分があれば実際の状態を調整する、という3つのステップを繰り返す様子](images/02-reconciliation-loop.svg)
+
+コントローラーは、次の3つのステップを繰り返します。
 
 1. **観察**: 実際の状態を調べる
 2. **比較**: あるべき状態と実際の状態を比べ、差分を求める
@@ -114,7 +116,7 @@ Reconciliationループは、一度あるべき状態に合わせたら終わり
 
 手続き的な処理で「コンテナを1つ起動する」と書いた場合、これを2回実行すれば、コンテナは2つになります。処理が途中で失敗して再実行するときも、どこまで進んだのかを確かめてからでないと、コンテナが余計にできてしまいます。
 
-一方、Reconciliationループに与えるのは「コンテナが1つ動いている」というあるべき状態です。ループは実際の状態と比べて、足りない分だけを補います。すでに1つ動いていれば、ループが何回回っても何もしません。何度実行しても同じ結果になるよう、処理を作る側が工夫する必要はありません。
+一方、Reconciliationループに与えるのは「コンテナが1つ動いている」というあるべき状態です。ループは実際の状態と比べて、足りない分だけを補います。すでに1つ動いていれば、ループが何回回っても何もしません。何度実行しても同じ結果になるよう、処理を作る側（Reconciliationループにおいては、あるべき状態を与える側）が工夫する必要はありません。
 
 ### 途中で失敗しても続きから再開できる
 
@@ -131,80 +133,30 @@ Reconciliationループは、毎回その時点の実際の状態を観察して
 
 ## KubernetesにおけるReconciliationループ
 
-Kubernetesの中でReconciliationループを実行しているのは、コントローラーと呼ばれるプログラムです。コントローラーはたくさんあり、それぞれ担当するオブジェクトの種類が決まっています。たとえば、DeploymentはDeploymentコントローラーが、ReplicaSetはReplicaSetコントローラーが担当します。
+Kubernetesの中でReconciliationループを実行しているのも、コントローラーと呼ばれるプログラムです。Kubernetesにはたくさんのコントローラーがあり、それぞれが担当するオブジェクトの種類が決まっています。ここでいう「担当する」とは、そのオブジェクトをあるべき状態として参照し、それに合うように実際の状態を変えることを意味します。たとえば、DeploymentはDeploymentコントローラーが、ReplicaSetはReplicaSetコントローラーが担当します。
 
-コントローラーにとってのあるべき状態は、担当するオブジェクトに書かれています。Kubernetesのオブジェクトの多くには`spec`と`status`という2つの項目があり、`spec`にはあるべき状態を、`status`には観察した実際の状態を書きます。Deploymentのように人が作るオブジェクトでは、`spec`はmanifestファイルの内容です。一方、`status`は担当のコントローラーが書き込みます。
-
-先ほど作ったDeploymentの中身を見てみます。`-o yaml`をつけると、オブジェクトの内容をYAML形式で表示できます。
-
-```bash
-kubectl get deployment nginx -o yaml
-```
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nginx
-  ...
-spec:
-  replicas: 3
-  ...
-  template:
-    ...
-    spec:
-      containers:
-      - image: nginx:1.27
-        name: nginx
-        ...
-status:
-  availableReplicas: 3
-  readyReplicas: 3
-  replicas: 3
-  updatedReplicas: 3
-  ...
-```
-
-`...`の部分は省略しています。`spec`には、manifestファイルに書いた内容が入っています。`status`はmanifestファイルには書いていない項目で、Deploymentコントローラーが観察した結果を記録したものです。ここからは、3つのPodが準備できていることが読み取れます。
-
-![コントローラーが、担当するオブジェクトのspecをあるべき状態として参照し、ほかのオブジェクトやオブジェクト以外のものを観察・調整して、その結果をstatusに記録する様子](images/02-k8s-controller.svg)
-
-コントローラーが調整のために操作する対象は、大きく2つに分かれます。
+KubernetesのコントローラーにおけるReconciliationループでは、調整のために操作する対象、つまり実際の状態は、大きく2つに分かれます。
 
 - **ほかのKubernetesオブジェクト**: たとえば、DeploymentコントローラーはReplicaSetを、ReplicaSetコントローラーはPodを作成・更新・削除します。このとき、操作したオブジェクトと操作されたオブジェクトの間には親子関係ができます。
 - **Kubernetesオブジェクト以外のもの**: 実際にコンテナを起動・停止する、クラウドのロードバランサーを作成する、といったように、オブジェクトではない実体を操作するコントローラーもあります。
 
-### 宣言的な記述で構成を表せる
+![コントローラーが、担当するオブジェクトをあるべき状態として参照し、実際の状態であるほかのKubernetesオブジェクトを観察・調整する様子](images/02-k8s-controller-objects.svg)
 
-Reconciliationループを基本にすると、構成をあるべき状態として宣言的に書けるようになります。
+![コントローラーが、担当するオブジェクトをあるべき状態として参照し、実際の状態であるコンテナやロードバランサーなど、Kubernetesオブジェクト以外のものを観察・調整する様子](images/02-k8s-controller-external.svg)
 
-手続き的に構成を作る場合は、「コンテナを3つ起動する」「起動に失敗したら再試行する」「すでに動いていたら起動しない」といった手順を、起こりうる状況ごとに書く必要があります。今の状態によって必要な手順が変わるので、手順だけを見ても、最終的にどういう構成になるのかはわかりにくくなります。
-
-宣言的な記述では、「nginxのPodが3つ動いている」という最終的な状態だけを書きます。今の状態に応じて何をするかを決めるのは、コントローラーの役目です。manifestファイルを読めば、システムがどういう構成になるのかがそのままわかります。
-
-同じmanifestファイルを何度適用しても、構成は変わりません。先ほどのdeployment.yamlを、もう一度適用してみます。
-
-```bash
-kubectl apply -f deployment.yaml
-```
-
-```
-deployment.apps/nginx unchanged
-```
-
-Podが追加で3つ作られることはなく、何も変わりません。前章で紹介したInfrastructure as Codeの利点は、この仕組みの上に成り立っています。
+なお、この2つは排他的なものではありません。ほかのKubernetesオブジェクトとオブジェクト以外のものの両方を操作するコントローラーもあります。
 
 
 ## Reconciliationループの連鎖とオブジェクトの親子関係
 
-ここまでの話を、最初に見たDeploymentの例に当てはめてみます。DeploymentからPodができるまでには、kube-controller-managerというプログラムの中で動く、2つのコントローラーが関わっています。
+ここまでの話を、最初に見たDeploymentの例に当てはめてみます。DeploymentからPodができるまでには、2つのコントローラーが関わっています。
 
-- **Deploymentコントローラー**: Deploymentを観察し、その内容に合ったReplicaSetを作成・更新する
-- **ReplicaSetコントローラー**: ReplicaSetを観察し、指定された数になるようにPodを作成・削除する
+- **Deploymentコントローラー**: Deploymentを参照し、その内容に合ったReplicaSetを作成・更新する
+- **ReplicaSetコントローラー**: ReplicaSetを参照し、指定された数になるようにPodを作成・削除する
 
-![kube-controller-managerの中で動くDeploymentコントローラーとReplicaSetコントローラーが、それぞれDeploymentとReplicaSetを観察し、ReplicaSetとPodを作成する様子](images/02-controller-chain.svg)
+![左側に上からDeploymentコントローラーとReplicaSetコントローラー、右側に上からDeployment、ReplicaSet、Podを並べ、DeploymentコントローラーがDeploymentを参照してReplicaSetを作成し、ReplicaSetコントローラーがReplicaSetを参照してPodを作成する様子](images/02-controller-chain.svg)
 
-DeploymentコントローラーにとってのReplicaSetは、調整のために作ったものです。一方、ReplicaSetコントローラーにとっては、同じReplicaSetの`spec`があるべき状態になります。あるコントローラーが調整した結果が、次のコントローラーのあるべき状態になるわけです。こうしてReconciliationループが連鎖し、Deployment、ReplicaSet、Podの順にオブジェクトが作られていきました。
+DeploymentコントローラーにとってのReplicaSetは、実際の状態です。一方、ReplicaSetコントローラーにとっては、同じReplicaSetがあるべき状態になります。あるコントローラーが調整した結果が、次のコントローラーのあるべき状態になるわけです。こうしてReconciliationループが連鎖し、Deployment、ReplicaSet、Podの順にオブジェクトが作られていきました。
 
 では、なぜDeploymentが直接Podを作らず、間にReplicaSetを挟んでいるのでしょうか。それぞれのコントローラーが何を実現しているのかを見てみます。
 
@@ -275,7 +227,7 @@ Deploymentはアップデートを、ReplicaSetはPodの数の維持を担当す
 
 ### オブジェクトの親子関係
 
-コントローラーが作ったオブジェクトには、親のオブジェクトが記録されます。先ほど作り直されたPodの内容を表示し、`metadata.ownerReferences`を見てみます。
+コントローラーが作ったオブジェクトには、親のオブジェクトが記録されます。先ほど作り直されたPodの内容を表示し、`metadata.ownerReferences`を見てみます。`-o yaml`をつけると、オブジェクトの内容をYAML形式で表示できます。
 
 ```bash
 kubectl get pod nginx-5d8f9c6b7d-j9fxp -o yaml
@@ -312,20 +264,23 @@ metadata:
 Kubernetesのクラスターを構成するサーバーを、ノードと呼びます。Podのコンテナを実際にノードで動かすまでには、さらに2つのコンポーネントが関わります。
 
 - **kube-scheduler**: 動かすノードがまだ決まっていないPodを観察し、リソースに空きのあるノードを選んで、Podの`spec.nodeName`に書き込みます。
-- **kubelet**: 各ノードで動くエージェントです。自分のノードが`spec.nodeName`に書かれたPodを観察し、コンテナ・ランタイム（containerdなど）を通じてコンテナを起動します。起動したコンテナの状態は、Podの`status`に書き込みます。
+- **kubelet**: 各ノードで動くエージェントです。自分のノードが`spec.nodeName`に書かれたPodをあるべき状態として参照し、コンテナ・ランタイム（containerdなど）を通じてコンテナを起動します。起動したコンテナの状態は、利用者が確認できるようにPodに記録します。
 
 これらも、Reconciliationループで動いています。kube-schedulerにとってのあるべき状態は「すべてのPodの動かす先が決まっている」こと、kubeletにとっては「自分のノードに割り当てられたPodのコンテナが動いている」ことです。
 
-![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動し、Podのstatusを記録する様子](images/02-node-chain.svg)
+> [!NOTE]
+> kube-schedulerは、コントローラーとしては少し特殊な例です。ほかのコントローラーは、担当するオブジェクトをあるべき状態として参照しますが、kube-schedulerの「すべてのPodの動かす先が決まっている」というあるべき状態は、Kubernetesのオブジェクトとしてはどこにも書かれていません。kube-scheduler自身が、この状態を目指すように作られています。
+
+![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動し、コンテナの状態をPodに記録する様子。上から下へ時系列に並べ、各ステップに1から6の番号を振っている](images/02-node-chain.svg)
 
 図の流れを順に追うと、次のようになります。
 
-1. DeploymentコントローラーがDeploymentを観察し、ReplicaSetを作成する
-2. ReplicaSetコントローラーがReplicaSetを観察し、Podを作成する
+1. DeploymentコントローラーがDeploymentを参照し、ReplicaSetを作成する
+2. ReplicaSetコントローラーがReplicaSetを参照し、Podを作成する
 3. kube-schedulerが、ノードの決まっていないPodを見つけ、ノード（worker-2）を割り当てる
 4. worker-2のkubeletが、自分のノードに割り当てられたPodを見つける
 5. kubeletが、コンテナ・ランタイムを通じてコンテナを起動する
-6. kubeletが、コンテナの状態をPodの`status`に記録する
+6. kubeletが、コンテナの状態をPodに記録する
 
 後半の流れは、Podのイベントから確かめられます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
 
@@ -362,7 +317,7 @@ kubeletもReconciliationループで動いているので、コンテナが異�
 
 ここまでに登場したコンポーネントを、Kubernetesのアーキテクチャ図に配置してみます。
 
-![コントロールプレーン・ノードでkube-apiserver、etcd、kube-controller-manager、kube-schedulerが、各ワーカー・ノードでkubelet、kube-proxy、コンテナ・ランタイム、Podが動き、kubectlを含むすべてのコンポーネントがkube-apiserverとやりとりしている構成図](images/02-architecture.svg)
+![コントロールプレーン・ノードでkube-apiserver、etcd、kube-controller-manager、kube-schedulerが、各ワーカー・ノードでkubelet、kube-proxy、コンテナ・ランタイム、Podが動き、kube-proxyがノードのネットワーク設定を操作している。クラスターの外のkubectlを含むすべてのコンポーネントがkube-apiserverとやりとりしている構成図](images/02-architecture.svg)
 
 Kubernetesのクラスターは、クラスター全体を管理するコントロールプレーンと、ワークロード（アプリのPod）を動かすワーカー・ノードに分かれます。コントロールプレーンのコンポーネントを動かすノードを、コントロールプレーン・ノードと呼びます。それぞれのコンポーネントの役割は次のとおりです。
 
@@ -376,7 +331,9 @@ Kubernetesのクラスターは、クラスター全体を管理するコント�
 | kube-proxy | 各ノード | Serviceへの通信がPodに届くように、ノードのネットワークを設定する |
 | コンテナ・ランタイム | 各ノード | コンテナを実際に起動・停止する（containerdなど） |
 
-kube-proxyが扱うServiceは、複数のPodに1つの宛先でアクセスできるようにするオブジェクトです。kube-proxyもまた、Serviceのオブジェクトを観察し、ノードのネットワーク設定をそれに合わせるReconciliationループで動いています。
+ここまでに登場したDeploymentコントローラーやReplicaSetコントローラーは、kube-controller-managerというプログラムの中で動いています。Kubernetesに組み込まれているたくさんのコントローラーは、kube-controller-managerにまとめられ、1つのプログラムとして動いています。
+
+kube-proxyが扱うServiceは、複数のPodに1つの宛先でアクセスできるようにするオブジェクトです。kube-proxyもまた、Serviceのオブジェクトをあるべき状態として参照し、ノードのネットワーク設定（iptablesのルールなど）を実際の状態としてそれに合わせる、Reconciliationループで動いています。Serviceやネットワークの仕組みについては、後の章で詳しく解説します。
 
 コントロールプレーンのコンポーネントの多くは、それ自体がPodとして動いています。kube-systemというNamespace（オブジェクトを分けて管理するための区切り）のPodを、動いているノードと一緒に表示してみます。
 
@@ -397,13 +354,13 @@ kube-proxy-ztt6c                        worker-2
 kube-scheduler-control-plane            control-plane
 ```
 
-kube-apiserver、etcd、kube-controller-manager、kube-schedulerはコントロールプレーン・ノード（control-plane）で、kube-proxyはすべてのノードで動いています。corednsは、クラスター内の名前解決を行うDNSサーバーです。kubeletは一覧に出てきません。kubeletはPodを動かす側なので、ノード上のプロセスとして直接動いています。
+kube-apiserver、etcd、kube-controller-manager、kube-schedulerはコントロールプレーン・ノード（control-plane）で、kube-proxyはすべてのノードで動いています。corednsは、クラスター内の名前解決を行うDNSサーバーです。kubeletは一覧に出てきません。kubeletはPodを動かす側なので、Podとしては動いていないためです。多くの環境では、kubeletはsystemdのサービスなどとして、ノード上のプロセスとして動いています。ただし、kubeletを専用のコンテナとして動かすディストリビューションや、ほかのコンポーネントと1つのバイナリにまとめて動かすディストリビューションもあり、動かし方は環境によって異なります。
 
 なお、Amazon EKSやGoogle Kubernetes Engine（GKE）などのマネージドサービスでは、コントロールプレーンはクラウド事業者が管理するため、このようには表示されません。また、ネットワーク機能を提供するPodなど、環境によってはほかのPodも表示されます。
 
 ### Reconciliationループの観点で見直す
 
-アーキテクチャ図の矢印は、etcdへのものを除いて、すべてkube-apiserverに向かっています。コンポーネント同士が直接指示を出し合うことはありません。ここまで見てきたとおり、各コンポーネントは次のように動いています。
+アーキテクチャ図の矢印は、ノードの中のものとetcdへのものを除いて、すべてkube-apiserverに向かっています。コンポーネント同士が直接指示を出し合うことはありません。ここまで見てきたとおり、各コンポーネントは次のように動いています。
 
 1. kube-apiserverからオブジェクトを読んで、あるべき状態と実際の状態を観察する
 2. 差分があれば調整する
@@ -421,27 +378,30 @@ kube-apiserver、etcd、kube-controller-manager、kube-schedulerはコントロ�
 
 ### kubectlもkube-apiserverと会話する仲間
 
-アーキテクチャ図の左端にいるkubectlも、ほかのコンポーネントと同じく、kube-apiserverと会話しています。`kubectl apply`も`kubectl get`も、kube-apiserverのAPIを呼び出して、オブジェクトを読み書きしているだけです。
+アーキテクチャ図の上端にいるkubectlも、ほかのコンポーネントと同じく、kube-apiserverと会話しています。`kubectl apply`も`kubectl get`も、kube-apiserverのAPIを呼び出して、オブジェクトを読み書きしているだけです。
 
-`kubectl get --raw`を使うと、kube-apiserverのAPIを直接呼び出せます。次の例では、nginxのDeploymentを取得し、jqで`spec.replicas`と`status.readyReplicas`を取り出しています。
+`kubectl get --raw`を使うと、kube-apiserverのAPIを直接呼び出せます。次の例では、defaultのNamespaceにあるPodの一覧を取得し、jqでそれぞれの名前を取り出しています。
 
 ```bash
-kubectl get --raw /apis/apps/v1/namespaces/default/deployments/nginx | jq '.spec.replicas, .status.readyReplicas'
+kubectl get --raw /api/v1/namespaces/default/pods | jq -r '.items[].metadata.name'
 ```
 
 ```
-3
-3
+nginx-5d8f9c6b7d-2tq8n
+nginx-5d8f9c6b7d-j9fxp
+nginx-5d8f9c6b7d-wz4hv
 ```
+
+`kubectl get pods`で見たのと同じPodが返ってきます。
 
 ふだんのkubectlのコマンドに`-v=6`をつけると、kube-apiserverのどのAPIを呼び出しているのかも表示されます。
 
-私たちがkubectlでしているのは、オブジェクトの`spec`を書くことです。そこから先は、コントローラーたちがReconciliationループを回し、実際の状態をあるべき状態に近づけていきます。そう考えると、kubectlを使う私たちも、コントローラーと一緒にkube-apiserver上のオブジェクトを編集している仲間の1人だといえます。
+私たちがkubectlでしているのは、あるべき状態をオブジェクトとして書き込むことです。そこから先は、コントローラーたちがReconciliationループを回し、実際の状態をあるべき状態に近づけていきます。そう考えると、kubectlを使う私たちも、コントローラーと一緒にkube-apiserver上のオブジェクトを編集している仲間の1人だといえます。
 
 
 ## まとめ
 
 - Reconciliationループは、あるべき状態と実際の状態を比べ、差分がなくなるように調整し続ける働きです。状態を保ち続けられるうえ、冪等性や失敗からの再開も自然に得られます。
-- Kubernetesは、Reconciliationループを基本にした設計になっています。コントローラーは、オブジェクトの`spec`をあるべき状態として調整し、その結果を`status`に記録します。
+- Kubernetesは、Reconciliationループを基本にした設計になっています。コントローラーは、担当するオブジェクトをあるべき状態として参照し、ほかのオブジェクトやオブジェクト以外のものを実際の状態として調整します。
 - 各コンポーネントは、kube-apiserverと会話しながら、それぞれに決められた動作をしています。その組み合わせで、Kubernetesの機能が実現されています。
 - すべてのやりとりの中心にいるkube-apiserverは、とても重要なコンポーネントです。

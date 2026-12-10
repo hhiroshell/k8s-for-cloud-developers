@@ -6,7 +6,7 @@
     .b { font-weight: bold; }
     .muted { fill: #5f6b75; }
     .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
-    .w { fill: #ffffff; }
+    .w, .w text { fill: #ffffff; }
   </style>
   <defs>
     <symbol id="cube" viewBox="0 0 24 24">
