@@ -271,17 +271,19 @@ Kubernetesのクラスターを構成するサーバーを、ノードと呼び�
 > [!NOTE]
 > kube-schedulerは、コントローラーとしては少し特殊な例です。ほかのコントローラーは、担当するオブジェクトをあるべき状態として参照しますが、kube-schedulerの「すべてのPodの動かす先が決まっている」というあるべき状態は、Kubernetesのオブジェクトとしてはどこにも書かれていません。kube-scheduler自身が、この状態を目指すように作られています。
 
-![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動する様子。上から下へ時系列に並べ、各ステップに1から5の番号を振っている](images/02-node-chain.svg)
+![先ほどのDeploymentコントローラーとReplicaSetコントローラーの図に、3つのPodにノードを割り当てるkube-schedulerと、worker-2のノードでPodを参照し、コンテナ・ランタイムを通じてコンテナを起動するkubeletを加えた様子。各ステップに1から5の番号を振っている](images/02-node-chain.svg)
 
 図の流れを順に追うと、次のようになります。
 
 1. DeploymentコントローラーがDeploymentを参照し、ReplicaSetを作成する
 2. ReplicaSetコントローラーがReplicaSetを参照し、Podを作成する
-3. kube-schedulerが、ノードの決まっていないPodを見つけ、ノード（worker-2）を割り当てる
+3. kube-schedulerが、ノードの決まっていないPodを見つけ、それぞれにノードを割り当てる
 4. worker-2のkubeletが、自分のノードに割り当てられたPodを見つける
 5. kubeletが、コンテナ・ランタイムを通じてコンテナを起動する
 
-後半の流れは、Podのイベントから確かめられます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
+図は、最初にDeploymentを適用したときの様子です。アップデート後に作られたPodでも、流れは変わりません。
+
+後半の流れは、Podのイベントから確かめられます。ここでは、アップデート後に作られたPodのイベントを見てみます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
 
 ```bash
 kubectl describe pod nginx-5d8f9c6b7d-2tq8n
@@ -318,7 +320,9 @@ kubeletもReconciliationループで動いているので、コンテナが異�
 
 ![コントロールプレーン・ノードでkube-apiserver、etcd、DeploymentコントローラーやReplicaSetコントローラーを含むkube-controller-manager、kube-schedulerが、各ワーカー・ノードでkubelet、kube-proxy、コンテナ・ランタイム、Podが動き、kube-proxyがノードのネットワーク設定を操作している。クラスターの外のkubectlを含むすべてのコンポーネントがkube-apiserverとやりとりしている構成図](images/02-architecture.svg)
 
-Kubernetesのクラスターは、クラスター全体を管理するコントロールプレーンと、ワークロード（アプリのPod）を動かすワーカー・ノードに分かれます。コントロールプレーンは、kube-apiserver、etcd、kube-controller-manager、kube-schedulerの4つのコンポーネントで構成されます。これらのコンポーネントを動かすノードを、コントロールプレーン・ノードと呼びます。
+Kubernetesのクラスターは、クラスター全体を管理するコントロールプレーンと、ワークロード（アプリのPod）を動かすワーカー・ノードに分かれます。コントロールプレーンは、主にkube-apiserver、etcd、kube-controller-manager、kube-schedulerの4つのコンポーネントで構成されます。これらのコンポーネントを動かすノードを、コントロールプレーン・ノードと呼びます。
+
+このほか、クラウド上のクラスターでは、ロードバランサーの作成などクラウド事業者のAPIと連携するコントローラーをまとめた、cloud-controller-managerもコントロールプレーンに加わります。本章では、どのクラスターにもある4つのコンポーネントを扱います。
 
 一方、kubelet、kube-proxy、コンテナ・ランタイムは、ワーカー・ノードだけでなく、コントロールプレーン・ノードを含むすべてのノードで動くのが一般的です。図では省略していますが、コントロールプレーン・ノードでもこれらが動いています。
 
