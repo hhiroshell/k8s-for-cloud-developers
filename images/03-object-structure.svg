@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 316" width="840" height="316">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  </style>
+
+  <rect width="840" height="316" rx="8" fill="#ffffff"/>
+
+  <!-- オブジェクト -->
+  <rect x="30" y="16" width="300" height="284" rx="10" fill="#ffffff" stroke="#5c6f7d" stroke-width="1.5"/>
+  <text x="44" y="36" class="sm b muted">オブジェクト（YAML）</text>
+
+  <rect x="44" y="46" width="272" height="50" rx="6" fill="#f4f6f8" stroke="#9fb2bf"/>
+  <text x="58" y="67" class="sm mono">apiVersion: apps/v1</text>
+  <text x="58" y="85" class="sm mono">kind: Deployment</text>
+
+  <rect x="44" y="104" width="272" height="56" rx="6" fill="#f4f6f8" stroke="#9fb2bf"/>
+  <text x="58" y="125" class="sm mono">metadata:</text>
+  <text x="72" y="145" class="sm mono">name: nginx ...</text>
+
+  <rect x="44" y="168" width="272" height="56" rx="6" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="58" y="189" class="sm mono">spec:</text>
+  <text x="72" y="209" class="sm mono">replicas: 3 ...</text>
+
+  <rect x="44" y="232" width="272" height="56" rx="6" fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="58" y="253" class="sm mono">status:</text>
+  <text x="72" y="273" class="sm mono">readyReplicas: 3 ...</text>
+
+  <!-- 説明 -->
+  <g stroke="#9fb2bf" stroke-width="1.2">
+    <line x1="318" y1="71" x2="372" y2="71"/>
+    <line x1="318" y1="132" x2="372" y2="132"/>
+    <line x1="318" y1="196" x2="372" y2="196"/>
+    <line x1="318" y1="260" x2="372" y2="260"/>
+  </g>
+
+  <text x="380" y="67" class="md b">何の種類のオブジェクトか</text>
+  <text x="380" y="86" class="sm muted">グループ・バージョン・種類（GVK）</text>
+
+  <text x="380" y="128" class="md b">名前や目印</text>
+  <text x="380" y="147" class="sm muted">名前、Namespace、ラベル、アノテーションなど</text>
+
+  <text x="380" y="192" class="md b">あるべき状態</text>
+  <text x="380" y="211" class="sm muted">オブジェクトの種類ごとに書ける項目が異なる</text>
+
+  <text x="380" y="256" class="md b">実際の状態の記録</text>
+  <text x="380" y="275" class="sm muted">実際の状態を、利用者がわかるように記録したもの</text>
+
+  <!-- 誰が書くか -->
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.2">
+    <rect x="680" y="180" width="140" height="28" rx="14"/>
+    <rect x="680" y="244" width="140" height="28" rx="14"/>
+  </g>
+  <text x="750" y="199" class="sm b" text-anchor="middle">主に利用者が書く</text>
+  <text x="750" y="263" class="sm b" text-anchor="middle">コントローラーが書く</text>
+</svg>
