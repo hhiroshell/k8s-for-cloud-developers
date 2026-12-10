@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 176" width="840" height="176">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="176" rx="8" fill="#ffffff"/>
+  <text x="30" y="28" class="sm b muted">ほかのKubernetesオブジェクトを操作するコントローラー</text>
+
+  <!-- あるべき状態: 担当するオブジェクト -->
+  <rect x="30" y="46" width="220" height="104" rx="10" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="140" y="76" class="md b" text-anchor="middle">あるべき状態</text>
+  <text x="140" y="104" class="sm" text-anchor="middle">担当するオブジェクト</text>
+  <text x="140" y="128" class="sm muted" text-anchor="middle">例: ReplicaSet</text>
+
+  <!-- コントローラー -->
+  <rect x="330" y="68" width="180" height="60" rx="10" fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="420" y="103" class="md b" text-anchor="middle">コントローラー</text>
+
+  <!-- 実際の状態: ほかのオブジェクト -->
+  <rect x="590" y="46" width="220" height="104" rx="10" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="700" y="76" class="md b" text-anchor="middle">実際の状態</text>
+  <text x="700" y="104" class="sm" text-anchor="middle">ほかのオブジェクト</text>
+  <text x="700" y="128" class="sm muted" text-anchor="middle">例: Pod</text>
+
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="328" y1="98" x2="254" y2="98"/>
+    <line x1="512" y1="98" x2="586" y2="98"/>
+  </g>
+  <text x="291" y="89" class="sm muted" text-anchor="middle">参照</text>
+  <text x="549" y="89" class="sm muted" text-anchor="middle">観察・調整</text>
+</svg>

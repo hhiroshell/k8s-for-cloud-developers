@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 240" width="820" height="240">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .w, .w text { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="240" rx="8" fill="#ffffff"/>
+
+  <!-- あるべき状態 -->
+  <path d="M30,96 H206 L230,120 V206 H30 Z" fill="#ffffff" stroke="#5c6f7d" stroke-width="1.5"/>
+  <path d="M206,96 V120 H230" fill="none" stroke="#5c6f7d" stroke-width="1.5"/>
+  <text x="50" y="130" class="md b">あるべき状態</text>
+  <text x="50" y="150" class="sm muted">Desired State</text>
+  <text x="50" y="186" class="sm">例: 設定温度 24℃</text>
+
+  <!-- コントローラー -->
+  <rect x="330" y="116" width="160" height="74" rx="10" fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="410" y="148" class="md b" text-anchor="middle">コントローラー</text>
+  <text x="410" y="170" class="sm muted" text-anchor="middle">例: エアコン</text>
+
+  <!-- 実際の状態 -->
+  <rect x="590" y="96" width="200" height="110" rx="14" fill="#dde6ec"/>
+  <text x="610" y="130" class="md b">実際の状態</text>
+  <text x="610" y="150" class="sm muted">Actual State</text>
+  <text x="610" y="186" class="sm">例: 室温 21℃</text>
+
+  <!-- コントローラーからのはたらきかけ -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="328" y1="153" x2="234" y2="153"/>
+    <line x1="492" y1="134" x2="586" y2="134"/>
+    <line x1="492" y1="172" x2="586" y2="172"/>
+  </g>
+  <!-- コントローラー内部の処理 -->
+  <path d="M384,114 C356,40 464,40 436,114" fill="none" stroke="#4a5a66" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="281" y="144" class="sm muted" text-anchor="middle">参照</text>
+  <text x="539" y="124" class="sm b" text-anchor="middle">観察</text>
+  <text x="539" y="194" class="sm b" text-anchor="middle">調整</text>
+  <text x="418" y="36" class="sm b">比較</text>
+
+  <!-- ステップ番号 -->
+  <g fill="#1f6f8b">
+    <circle cx="512" cy="120" r="10"/>
+    <circle cx="402" cy="32" r="10"/>
+    <circle cx="512" cy="190" r="10"/>
+  </g>
+  <g class="sm b w" text-anchor="middle">
+    <text x="512" y="124">1</text>
+    <text x="402" y="36">2</text>
+    <text x="512" y="194">3</text>
+  </g>
+</svg>

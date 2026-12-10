@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 524" width="800" height="524">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    .w, .w text { fill: #ffffff; }
+    .hl { fill: #bf6a17; font-weight: bold; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="524" rx="8" fill="#ffffff"/>
+
+  <!-- コントローラーとkube-scheduler -->
+  <g fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5">
+    <rect x="30" y="54" width="220" height="46" rx="8"/>
+    <rect x="30" y="174" width="220" height="46" rx="8"/>
+    <rect x="30" y="294" width="220" height="46" rx="8"/>
+  </g>
+  <text x="140" y="82" class="md b" text-anchor="middle">Deploymentコントローラー</text>
+  <text x="140" y="202" class="md b" text-anchor="middle">ReplicaSetコントローラー</text>
+  <text x="140" y="322" class="md b" text-anchor="middle">kube-scheduler</text>
+
+  <!-- オブジェクト -->
+  <rect x="430" y="14" width="350" height="356" rx="10" fill="#f6f8fa" stroke="#9fb2bf" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="442" y="32" class="sm b muted">Kubernetesのオブジェクト</text>
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="446" y="54" width="318" height="46" rx="8"/>
+    <rect x="446" y="174" width="318" height="46" rx="8"/>
+    <rect x="446" y="288" width="318" height="54" rx="8"/>
+  </g>
+  <text x="460" y="82" class="md b">Deployment</text>
+  <text x="560" y="82" class="sm mono">nginx</text>
+  <text x="460" y="202" class="md b">ReplicaSet</text>
+  <text x="560" y="202" class="sm mono">nginx-5d8f9c6b7d</text>
+  <text x="460" y="310" class="md b">Pod</text>
+  <text x="500" y="310" class="sm mono">nginx-5d8f9c6b7d-2tq8n</text>
+  <text x="460" y="331" class="sm mono">spec.nodeName: <tspan class="hl">worker-2</tspan></text>
+
+  <!-- ノード -->
+  <rect x="20" y="410" width="760" height="100" rx="10" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
+  <text x="32" y="428" class="sm b muted">ノード（worker-2）</text>
+  <rect x="560" y="440" width="204" height="46" rx="8" fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="662" y="468" class="md b" text-anchor="middle">kubelet</text>
+  <rect x="300" y="440" width="150" height="46" rx="8" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="375" y="467" class="sm b" text-anchor="middle">コンテナ・ランタイム</text>
+  <rect x="120" y="440" width="140" height="46" rx="23" fill="#dde6ec" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <use xlink:href="#cube" href="#cube" x="134" y="450" width="26" height="26"/>
+  <text x="170" y="459" class="sm b">コンテナ</text>
+  <text x="170" y="476" class="sm mono muted">nginx:1.28</text>
+
+  <!-- 参照・観察 -->
+  <g stroke="#4a5a66" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)">
+    <line x1="252" y1="77" x2="442" y2="77"/>
+    <line x1="252" y1="197" x2="442" y2="197"/>
+    <line x1="252" y1="306" x2="442" y2="306"/>
+    <line x1="662" y1="438" x2="662" y2="346"/>
+  </g>
+  <g class="sm muted" text-anchor="middle">
+    <text x="347" y="69">参照</text>
+    <text x="347" y="189">参照</text>
+    <text x="347" y="298">観察</text>
+  </g>
+
+  <!-- 調整 -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="252" y1="92" x2="442" y2="178"/>
+    <line x1="252" y1="212" x2="442" y2="294"/>
+    <line x1="252" y1="328" x2="442" y2="328"/>
+    <line x1="558" y1="463" x2="454" y2="463"/>
+    <line x1="298" y1="463" x2="264" y2="463"/>
+  </g>
+
+  <!-- 番号 -->
+  <g fill="#1f6f8b">
+    <circle cx="322" cy="150" r="10"/>
+    <circle cx="322" cy="270" r="10"/>
+    <circle cx="322" cy="346" r="10"/>
+    <circle cx="678" cy="398" r="10"/>
+    <circle cx="490" cy="451" r="10"/>
+  </g>
+  <g class="sm b w" text-anchor="middle">
+    <text x="322" y="154">1</text>
+    <text x="322" y="274">2</text>
+    <text x="322" y="350">3</text>
+    <text x="678" y="402">4</text>
+    <text x="490" y="455">5</text>
+  </g>
+  <g class="sm">
+    <text x="336" y="154">作成</text>
+    <text x="336" y="274">作成</text>
+    <text x="336" y="350">割り当て</text>
+    <text x="692" y="402">参照</text>
+    <text x="504" y="455">起動</text>
+  </g>
+</svg>
