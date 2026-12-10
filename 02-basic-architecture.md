@@ -271,19 +271,17 @@ Kubernetesのクラスターを構成するサーバーを、ノードと呼び�
 > [!NOTE]
 > kube-schedulerは、コントローラーとしては少し特殊な例です。ほかのコントローラーは、担当するオブジェクトをあるべき状態として参照しますが、kube-schedulerの「すべてのPodの動かす先が決まっている」というあるべき状態は、Kubernetesのオブジェクトとしてはどこにも書かれていません。kube-scheduler自身が、この状態を目指すように作られています。
 
-![先ほどのDeploymentコントローラーとReplicaSetコントローラーの図に、3つのPodにノードを割り当てるkube-schedulerと、worker-2のノードでPodを参照し、コンテナ・ランタイムを通じてコンテナを起動するkubeletを加えた様子。各ステップに1から5の番号を振っている](images/02-node-chain.svg)
+![DeploymentコントローラーとReplicaSetコントローラーがReplicaSetとPodを作成し、kube-schedulerがPodにノードを割り当て、そのノードのkubeletがコンテナ・ランタイムを通じてコンテナを起動する様子。上から下へ時系列に並べ、各ステップに1から5の番号を振っている](images/02-node-chain.svg)
 
 図の流れを順に追うと、次のようになります。
 
 1. DeploymentコントローラーがDeploymentを参照し、ReplicaSetを作成する
 2. ReplicaSetコントローラーがReplicaSetを参照し、Podを作成する
-3. kube-schedulerが、ノードの決まっていないPodを見つけ、それぞれにノードを割り当てる
+3. kube-schedulerが、ノードの決まっていないPodを見つけ、ノード（worker-2）を割り当てる
 4. worker-2のkubeletが、自分のノードに割り当てられたPodを見つける
 5. kubeletが、コンテナ・ランタイムを通じてコンテナを起動する
 
-図は、最初にDeploymentを適用したときの様子です。アップデート後に作られたPodでも、流れは変わりません。
-
-後半の流れは、Podのイベントから確かめられます。ここでは、アップデート後に作られたPodのイベントを見てみます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
+後半の流れは、Podのイベントから確かめられます。`kubectl describe`は、オブジェクトの詳細を人が読みやすい形で表示するコマンドです。
 
 ```bash
 kubectl describe pod nginx-5d8f9c6b7d-2tq8n
