@@ -105,6 +105,7 @@ status:
   observedGeneration: 1
   readyReplicas: 3
   replicas: 3
+  terminatingReplicas: 0
   updatedReplicas: 3
 ```
 
@@ -205,6 +206,8 @@ kube-public       Active   3d
 kube-system       Active   3d
 ```
 
+クラスターによっては、このほかのNamespaceも表示されます。たとえばkindで作ったクラスターには、`local-path-storage`というNamespaceもあります。
+
 前章で見たように、`kube-system`にはKubernetes自身のコンポーネントのPodが置かれています。kubectlで`default`以外のNamespaceを扱うときは、`-n kube-system`のように`-n`オプションでNamespaceを指定します。
 
 ### Namespaceに属さないオブジェクト
@@ -234,7 +237,9 @@ kubectl get pod nginx-7c79c4bf97-4m6tz -o yaml
 apiVersion: v1
 kind: Pod
 metadata:
+  ...
   generateName: nginx-7c79c4bf97-
+  ...
   name: nginx-7c79c4bf97-4m6tz
   ...
 ```
@@ -390,7 +395,9 @@ kubectl get pod nginx-7c79c4bf97-4m6tz -o yaml
 apiVersion: v1
 kind: Pod
 metadata:
+  ...
   generateName: nginx-7c79c4bf97-
+  ...
   labels:
     app: nginx
     pod-template-hash: 7c79c4bf97
@@ -490,6 +497,7 @@ status:
   observedGeneration: 1
   readyReplicas: 3
   replicas: 3
+  terminatingReplicas: 0
 ```
 
 ReplicaSetの`spec`には、3つの項目があります。
