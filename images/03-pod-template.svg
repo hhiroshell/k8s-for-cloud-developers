@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 352" width="890" height="352">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    .w, .w text { fill: #ffffff; }
+    .hl { fill: #bf6a17; font-weight: bold; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="890" height="352" rx="8" fill="#ffffff"/>
+
+  <!-- オブジェクトの外枠 -->
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="20" y="20" width="250" height="262" rx="10"/>
+    <rect x="320" y="20" width="250" height="262" rx="10"/>
+    <rect x="620" y="20" width="250" height="262" rx="10"/>
+  </g>
+  <text x="36" y="46" class="md b">Deployment</text>
+  <text x="336" y="46" class="md b">ReplicaSet</text>
+  <text x="636" y="46" class="md b">Pod</text>
+
+  <!-- Pod Template（DeploymentとReplicaSetのspec.template） -->
+  <g fill="#ffffff" stroke="#1f6f8b" stroke-width="1.2" stroke-dasharray="5 4">
+    <rect x="32" y="60" width="226" height="208" rx="8"/>
+    <rect x="332" y="60" width="226" height="208" rx="8"/>
+  </g>
+  <text x="44" y="80" class="sm b mono">spec.template</text>
+  <text x="344" y="80" class="sm b mono">spec.template</text>
+  <text x="636" y="80" class="sm muted">Pod自身のmetadataとspec</text>
+
+  <!-- metadata -->
+  <g fill="#f4f6f8" stroke="#9fb2bf">
+    <rect x="44" y="92" width="202" height="96" rx="6"/>
+    <rect x="344" y="92" width="202" height="96" rx="6"/>
+    <rect x="644" y="92" width="202" height="96" rx="6"/>
+  </g>
+  <text x="56" y="112" class="sm b mono">metadata.labels</text>
+  <text x="56" y="134" class="sm mono">app: nginx</text>
+  <text x="356" y="112" class="sm b mono">metadata.labels</text>
+  <text x="356" y="134" class="sm mono">app: nginx</text>
+  <text x="356" y="154" class="sm mono hl">pod-template-hash:</text>
+  <text x="370" y="172" class="sm mono hl">7c79c4bf97</text>
+  <text x="656" y="112" class="sm b mono">metadata.labels</text>
+  <text x="656" y="134" class="sm mono">app: nginx</text>
+  <text x="656" y="154" class="sm mono">pod-template-hash:</text>
+  <text x="670" y="172" class="sm mono">7c79c4bf97</text>
+
+  <!-- spec -->
+  <g fill="#f4f6f8" stroke="#9fb2bf">
+    <rect x="44" y="198" width="202" height="58" rx="6"/>
+    <rect x="344" y="198" width="202" height="58" rx="6"/>
+    <rect x="644" y="198" width="202" height="58" rx="6"/>
+  </g>
+  <text x="56" y="218" class="sm b mono">spec.containers</text>
+  <text x="56" y="240" class="sm mono">image: nginx:1.27</text>
+  <text x="356" y="218" class="sm b mono">spec.containers</text>
+  <text x="356" y="240" class="sm mono">image: nginx:1.27</text>
+  <text x="656" y="218" class="sm b mono">spec.containers</text>
+  <text x="656" y="240" class="sm mono">image: nginx:1.27</text>
+
+  <!-- 受け渡し -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="272" y1="164" x2="316" y2="164"/>
+    <line x1="572" y1="164" x2="616" y2="164"/>
+  </g>
+  <g fill="#1f6f8b">
+    <circle cx="294" cy="140" r="10"/>
+    <circle cx="594" cy="140" r="10"/>
+    <circle cx="30" cy="310" r="10"/>
+    <circle cx="30" cy="334" r="10"/>
+  </g>
+  <g class="sm b w" text-anchor="middle">
+    <text x="294" y="144">1</text>
+    <text x="594" y="144">2</text>
+    <text x="30" y="314">1</text>
+    <text x="30" y="338">2</text>
+  </g>
+  <text x="48" y="314" class="sm">Deploymentコントローラーが、spec.templateをコピーし、<tspan class="hl">pod-template-hash</tspan>ラベルを書き加える</text>
+  <text x="48" y="338" class="sm">ReplicaSetコントローラーが、spec.templateをもとにPodのmetadataとspecを作る</text>
+</svg>

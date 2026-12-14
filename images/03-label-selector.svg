@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 292" width="840" height="292">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    .hl { fill: #bf6a17; font-weight: bold; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="292" rx="8" fill="#ffffff"/>
+
+  <!-- ReplicaSet -->
+  <rect x="30" y="70" width="270" height="122" rx="10" fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="46" y="96" class="md b">ReplicaSet</text>
+  <text x="140" y="96" class="sm mono">nginx-7c79c4bf97</text>
+  <rect x="42" y="108" width="246" height="72" rx="6" fill="#ffffff" stroke="#9fb2bf"/>
+  <text x="54" y="128" class="sm b mono">spec.selector</text>
+  <text x="54" y="149" class="sm mono">app: nginx</text>
+  <text x="54" y="169" class="sm mono">pod-template-hash: 7c79c4bf97</text>
+
+  <!-- selectorに合うPod -->
+  <g fill="#eef3f6" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="430" y="20" width="380" height="52" rx="8"/>
+    <rect x="430" y="82" width="380" height="52" rx="8"/>
+    <rect x="430" y="144" width="380" height="52" rx="8"/>
+  </g>
+  <use xlink:href="#cube" href="#cube" x="442" y="33" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="442" y="95" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="442" y="157" width="26" height="26"/>
+  <text x="478" y="41" class="sm mono">nginx-7c79c4bf97-b9xqp</text>
+  <text x="478" y="60" class="sm mono muted">app=nginx,pod-template-hash=7c79c4bf97</text>
+  <text x="478" y="103" class="sm mono">nginx-7c79c4bf97-h2c8w</text>
+  <text x="478" y="122" class="sm mono muted">app=nginx,pod-template-hash=7c79c4bf97</text>
+  <text x="478" y="165" class="sm mono">nginx-7c79c4bf97-w7kfd <tspan class="sm muted">（新しく作られたPod）</tspan></text>
+  <text x="478" y="184" class="sm mono muted">app=nginx,pod-template-hash=7c79c4bf97</text>
+
+  <!-- ラベルを書き換えたPod -->
+  <rect x="430" y="222" width="380" height="52" rx="8" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <use xlink:href="#cube" href="#cube" x="442" y="235" width="26" height="26" opacity="0.5"/>
+  <text x="478" y="243" class="sm mono">nginx-7c79c4bf97-4m6tz</text>
+  <text x="478" y="262" class="sm mono muted"><tspan class="hl">app=debug</tspan>,pod-template-hash=7c79c4bf97</text>
+
+  <!-- 選び出す -->
+  <g stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="302" y1="131" x2="426" y2="46"/>
+    <line x1="302" y1="131" x2="426" y2="108"/>
+    <line x1="302" y1="131" x2="426" y2="170"/>
+  </g>
+  <text x="318" y="190" class="sm muted">選び出して数える</text>
+  <text x="300" y="246" class="sm muted">selectorに合わないので</text>
+  <text x="300" y="264" class="sm muted">数えられない</text>
+</svg>
