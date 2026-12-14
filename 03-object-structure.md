@@ -142,15 +142,33 @@ Podの`apiVersion`は、グループ名のない`v1`だけです。Podのよう�
 
 バージョンは、そのAPIの成熟度を表します。`v1`のように数字だけのものは安定版で、`v1beta1`や`v1alpha1`のように`beta`や`alpha`がつくものは、まだ仕様が変わる可能性のある版です。同じ種類のオブジェクトでも、機能が追加されたり整理されたりする過程で、新しいバージョンが用意されることがあります。
 
-### コラム: Deploymentのbetaが外れるまで
+### コラム: Ingressのbetaが外れるまで
 
-今ではKubernetesで最もよく使われる種類の1つであるDeploymentも、最初からv1だったわけではありません。
+betaの版が長く使われ続けた例として、Ingressがあります。Ingressは、クラスターの外から来たHTTPのリクエストを、どのPodに振り分けるかを表すオブジェクトです。
 
-Deploymentは、2016年3月のKubernetes 1.2で、`extensions/v1beta1`というbeta版として広く使えるようになりました。その後、`apps`グループに移って`apps/v1beta1`（1.6）、`apps/v1beta2`（1.8）と版を重ね、安定版の`apps/v1`になったのは、2017年12月のKubernetes 1.9です。betaが外れるまでに、2年近くかかったことになります。
+Ingressは、2015年11月のKubernetes 1.1で、`extensions/v1beta1`というbeta版として登場しました。その後、`networking.k8s.io/v1beta1`（1.14）を経て、安定版の`networking.k8s.io/v1`になったのは、2020年8月のKubernetes 1.19です。betaが外れるまでに、5年近くかかったことになります。
 
-その間も、多くの利用者がbeta版のDeploymentを本番環境で使っていました。そのため、古いbeta版のAPIが2019年9月のKubernetes 1.16で削除されたときには、`apiVersion: extensions/v1beta1`のまま書かれたmanifestファイルが適用できなくなり、書き換えに追われた利用者も少なくありませんでした。こうした経験もあって、Kubernetes 1.24からは、新しく追加されるbeta版のAPIは既定で無効になっています。
+この間、Ingressはbeta版のまま、多くのクラスターの本番環境で使われていました。そのため、v1になったときの変更は、多くの利用者に影響しました。グループが`extensions`から`networking.k8s.io`に変わっただけでなく、項目の構造も変わっています。たとえば、リクエストを振り分ける先のServiceの書き方は、次のように変わりました。
 
-`apiVersion`は、ただの決まり文句ではありません。同じDeploymentでも、どの版のAPIとして扱うかを表しています。
+```yaml
+# extensions/v1beta1
+backend:
+  serviceName: web
+  servicePort: 80
+```
+
+```yaml
+# networking.k8s.io/v1
+backend:
+  service:
+    name: web
+    port:
+      number: 80
+```
+
+同じIngressという種類でも、バージョンが違えば書ける項目が違うのです。古いbeta版のAPIは2021年8月のKubernetes 1.22で削除され、`apiVersion: extensions/v1beta1`のまま書かれたmanifestファイルは適用できなくなりました。こうした経験もあって、Kubernetes 1.24からは、新しく追加されるbeta版のAPIは既定で無効になっています。
+
+また、Ingressの`spec`で書ける項目は少なかったため、細かな設定はIngressの実装ごとに独自のアノテーションで書く、という使い方が広まりました。こうした限界を踏まえて、より表現力のある後継として、Gateway API（`gateway.networking.k8s.io`グループ）が作られています。
 
 ### GVKとAPIのパス
 
