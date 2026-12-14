@@ -3,7 +3,7 @@ Kubernetesオブジェクトの基本構造
 
 前章では、コントローラーがオブジェクトをあるべき状態として参照し、Reconciliationループを回していることを見てきました。そこでは、オブジェクトの中身にはあまり踏み込みませんでした。本章では、オブジェクトそのものの形に目を向けます。
 
-Kubernetesのオブジェクトは、種類が違っても共通の骨組みを持っています。骨組みを知っていれば、初めて見るオブジェクトのYAMLでも、どこに何が書いてあるのかの見当がつきます。本章では、この骨組みを1つずつ見たあと、前章でも登場したDeployment、ReplicaSet、Podを読み直し、YAMLを一目見てさまざまな意味を読み取る感覚をつかみます。
+Kubernetesのオブジェクトの多くは、種類が違っても共通の骨組みを持っています。骨組みを知っていれば、初めて見るオブジェクトのYAMLでも、どこに何が書いてあるのかの見当がつきます。本章では、この骨組みを1つずつ見たあと、前章でも登場したDeployment、ReplicaSet、Podを読み直し、YAMLを一目見てさまざまな意味を読み取る感覚をつかみます。
 
 
 ## オブジェクトの全体像
@@ -111,16 +111,9 @@ status:
 
 `last-applied-configuration`の値は長いので、一部を`...`で省略しています。また、表示される項目は、Kubernetesのバージョンによって多少異なります。
 
-manifestファイルに書いたのは17行でしたが、取り出したオブジェクトはその何倍もの長さになっています。ただ、一番外側の項目に注目すると、`apiVersion`、`kind`、`metadata`、`spec`、`status`の5つしかありません。この5つが、Kubernetesのオブジェクトの骨組みです。
+manifestファイルに書いたのは17行でしたが、取り出したオブジェクトはその何倍もの長さになっています。ただ、一番外側の項目に注目すると、`apiVersion`、`kind`、`metadata`、`spec`、`status`の5つしかありません。この5つが、ほとんどのKubernetesオブジェクトに共通する骨組みです。
 
-![オブジェクトの一番外側にある5つの項目。apiVersionとkindは何の種類のオブジェクトかを、metadataは名前や目印を、specはあるべき状態を、statusは実際の状態の記録を表す。specは主に利用者が書き、statusはコントローラーが書く](images/03-object-structure.svg)
-
-| 項目 | 表すもの |
-|---|---|
-| `apiVersion`、`kind` | 何の種類のオブジェクトか |
-| `metadata` | 名前、Namespace、ラベル、アノテーションなど、オブジェクトを識別したり整理したりするための情報 |
-| `spec` | あるべき状態 |
-| `status` | 実際の状態を、利用者がわかるように記録したもの |
+![オブジェクトの一番外側にある5つの項目。apiVersionとkindは何の種類のオブジェクトかを、metadataは名前や目印などオブジェクトを識別したり整理したりするための情報を、specはあるべき状態を、statusは実際の状態の記録を表す。specは主に利用者が書き、statusはコントローラーが書く](images/03-object-structure.svg)
 
 増えた項目には、Kubernetesが書き足したものが2種類あります。1つは、`metadata`の`uid`や`creationTimestamp`、そして`status`のように、オブジェクトを管理するために記録された情報です。もう1つは、`spec`の`strategy`や`imagePullPolicy`のように、manifestファイルで省略した項目に補われた既定値です。私たちがmanifestファイルに書いていたのは、オブジェクトの一部だったわけです。
 
@@ -149,6 +142,16 @@ Podの`apiVersion`は、グループ名のない`v1`だけです。Podのよう�
 
 バージョンは、そのAPIの成熟度を表します。`v1`のように数字だけのものは安定版で、`v1beta1`や`v1alpha1`のように`beta`や`alpha`がつくものは、まだ仕様が変わる可能性のある版です。同じ種類のオブジェクトでも、機能が追加されたり整理されたりする過程で、新しいバージョンが用意されることがあります。
 
+### コラム: Deploymentのbetaが外れるまで
+
+今ではKubernetesで最もよく使われる種類の1つであるDeploymentも、最初からv1だったわけではありません。
+
+Deploymentは、2016年3月のKubernetes 1.2で、`extensions/v1beta1`というbeta版として広く使えるようになりました。その後、`apps`グループに移って`apps/v1beta1`（1.6）、`apps/v1beta2`（1.8）と版を重ね、安定版の`apps/v1`になったのは、2017年12月のKubernetes 1.9です。betaが外れるまでに、2年近くかかったことになります。
+
+その間も、多くの利用者がbeta版のDeploymentを本番環境で使っていました。そのため、古いbeta版のAPIが2019年9月のKubernetes 1.16で削除されたときには、`apiVersion: extensions/v1beta1`のまま書かれたmanifestファイルが適用できなくなり、書き換えに追われた利用者も少なくありませんでした。こうした経験もあって、Kubernetes 1.24からは、新しく追加されるbeta版のAPIは既定で無効になっています。
+
+`apiVersion`は、ただの決まり文句ではありません。同じDeploymentでも、どの版のAPIとして扱うかを表しています。
+
 ### GVKとAPIのパス
 
 前章の最後では、`kubectl get --raw`でkube-apiserverのAPIを直接呼び出し、Podの一覧を取得しました。そこで使ったパスも、GVKと対応しています。Deploymentを取得するパスと並べてみます。
@@ -158,7 +161,7 @@ Podの`apiVersion`は、グループ名のない`v1`だけです。Podのよう�
 /apis/apps/v1/namespaces/default/deployments/nginx （appsグループのDeployment）
 ```
 
-coreグループの種類は`/api/バージョン`の下に、それ以外のグループの種類は`/apis/グループ/バージョン`の下に置かれています。パスの最後のほうにある`pods`や`deployments`は、種類の名前を小文字の複数形にしたものです。kubectlは、`kubectl get deployments`と指定された種類を、こうしたパスに変換してAPIを呼び出しています。
+coreグループの種類は`/api/バージョン`の下に、それ以外のグループの種類は`/apis/グループ/バージョン`の下に置かれています。パスの最後のほうにある`pods`や`deployments`は、種類の名前を小文字の複数形にしたものです。kubectlは、`kubectl get deployments`と指定された種類を、こうしたパスに読み替えてAPIを呼び出しています。
 
 クラスターで使える種類は、`kubectl api-resources`で一覧できます。次の例は、出力の一部を抜き出したものです。
 
@@ -523,7 +526,11 @@ Pod Templateは、Deploymentに書いたものが、ReplicaSet、Podへと受け
 1. Deploymentコントローラーは、Deploymentの`spec.template`をReplicaSetの`spec.template`にコピーします。このとき、`pod-template-hash`ラベルを書き加えます。
 2. ReplicaSetコントローラーは、ReplicaSetの`spec.template`をもとに、Podの`metadata`と`spec`を作ります。
 
-DeploymentやReplicaSetのYAMLの中に、もう1つ`metadata`と`spec`が入れ子になって出てくるのは、このためです。YAMLを読んでいて`template`という項目を見つけたら、「この下は、作られるオブジェクトの雛形だ」と考えると見通しがよくなります。Pod Templateは、Deploymentのほかにも、Podを作るさまざまな種類のオブジェクトで使われています。
+DeploymentやReplicaSetのYAMLの中に、もう1つ`metadata`と`spec`が入れ子になって出てくるのは、このためです。YAMLを読んでいて`template`という項目を見つけたら、「この下は、作られるオブジェクトの雛形だ」と考えると見通しがよくなります。
+
+Pod Templateは、Deploymentのほかにも、Podを作るさまざまな種類のオブジェクトで使われています。たとえば、すべてのノードで1つずつPodを動かすDaemonSetや、処理が終わるまでPodを動かすJobも、`spec.template`にPod Templateを持っています。
+
+雛形はPodのものに限りません。決まった時刻にJobを作るCronJobは、`spec.jobTemplate`にJobの雛形を持っています。データベースのように、Podごとに専用のストレージを持たせたいときに使うStatefulSetは、`spec.volumeClaimTemplates`に、Podごとに作るPersistentVolumeClaim（ストレージを要求するオブジェクト）の雛形を持っています。名前に「template」を含む項目は、雛形だと考えてよいでしょう。
 
 Deploymentの`spec`には、ReplicaSetにはない`strategy`もありました。これは、前章で見たローリングアップデートの進め方を決める項目です。
 
@@ -536,6 +543,8 @@ Deploymentの`spec`には、ReplicaSetにはない`strategy`もありました�
 ```
 
 `maxSurge`は、アップデート中に`replicas`より何個まで多くPodを動かしてよいか、`maxUnavailable`は、何個まで使えないPodがあってよいかを表します。Podが3つの場合、`maxSurge`の25%は切り上げて1個、`maxUnavailable`の25%は切り捨てて0個です。つまり、Podを最大4つまで増やしながら、使えるPodを3つより減らさずに入れ替えていきます。ReplicaSetのアノテーションにあった`deployment.kubernetes.io/max-replicas: "4"`は、この上限です。
+
+このアノテーションを使うのは、ReplicaSetコントローラーではなく、Deploymentコントローラーです。ローリングアップデートの最中にDeploymentの`replicas`が変更されると、Deploymentコントローラーは、増やしたり減らしたりするPodを、古いReplicaSetと新しいReplicaSetにそれぞれの大きさに比例して割り振ります。その計算で、変更前の上限がいくつだったかを知るために、このアノテーションを使っています。
 
 ### ラベルで子を管理している
 
@@ -604,7 +613,7 @@ Deploymentのdeployment.yamlには、`selector`として`app: nginx`しか書い
 
 1. **`apiVersion`と`kind`を見る**: 何の種類のオブジェクトかを確かめます。
 2. **`metadata`の`name`と`namespace`を見る**: どのオブジェクトなのかを確かめます。ラベルや`ownerReferences`からは、ほかのオブジェクトとの関係もわかります。
-3. **`spec`を読む**: どういう状態を目指しているのかを読み取ります。`template`があれば、その下は作られるオブジェクトの雛形です。
+3. **`spec`を読む**: どういう状態を目指しているのかを読み取ります。`template`や`jobTemplate`のように、名前に「template」を含む項目があれば、その下は作られるオブジェクトの雛形です。
 4. **`status`を読む**: 実際にどうなっているのかを確かめます。うまく動いていないときは、`conditions`の`reason`と`message`が手がかりになります。
 
 `spec`の項目の意味がわからないときは、`kubectl explain`で調べられます。`kubectl explain 種類.項目`の形で、項目の説明と、その下にある項目の一覧を表示します。
@@ -638,7 +647,7 @@ FIELDS:
 
 ## まとめ
 
-- Kubernetesのオブジェクトは、`apiVersion`、`kind`、`metadata`、`spec`、`status`の5つの項目でできています。
+- Kubernetesのオブジェクトの多くは、`apiVersion`、`kind`、`metadata`、`spec`、`status`の5つの項目でできています。
 - `apiVersion`と`kind`の組み合わせ（GVK）で、オブジェクトの種類が決まります。
 - `metadata`には、名前やNamespace、ラベル、アノテーションなどが入ります。ラベルはオブジェクトを選び出すための目印、アノテーションは付加的な情報です。
 - `spec`はあるべき状態、`status`は実際の状態を利用者がわかるように記録したものです。
