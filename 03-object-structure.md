@@ -202,6 +202,12 @@ SHORTNAMES列は、kubectlで使える省略名です。`kubectl get deploy`は�
 
 前章で紹介したKubernetesを拡張するOSSの多くは、独自のグループで新しい種類のオブジェクトを追加します。それらも、同じようにGVKで区別され、`kubectl api-resources`の一覧に加わります。
 
+> [!TIP]
+> **拡張ポイント: CustomResourceDefinition（CRD）**
+> - 付け足せるもの: 新しい種類のオブジェクト（GVK）。追加した種類も、組み込みの種類と同じく`apiVersion`、`kind`、`metadata`、`spec`、`status`の骨組みを持ち、kubectlで読み書きできます。
+> - インターフェース: CustomResourceDefinitionというオブジェクト。これを作成すると、kube-apiserverがその種類のAPIを提供するようになります。独自のAPIサーバーをkube-apiserverの後ろにつなぐ方法（Aggregation Layer）もあります。
+> - CRDは第14章で、拡張ポイントの全体像は第13章で扱います。
+
 
 ## metadata: 名前とNamespace
 
@@ -367,6 +373,12 @@ kubectl get pods -l app=nginx
 | `lastTransitionTime` | `status`が最後に変わった時刻 | `2026-12-10T05:12:41Z` |
 
 `type`ごとに`status`が`"True"`かどうかを見れば、オブジェクトがどういう状態にあるかがわかります。うまく動いていないときは、`reason`や`message`に手がかりが書かれていることがよくあります。`kubectl describe`で表示されるConditionsの欄も、この内容です。
+
+> [!TIP]
+> **拡張ポイント: Readiness Gate**
+> - 付け足せるもの: PodをReady（リクエストを受けられる状態）とみなす条件。Podの`spec.readinessGates`に独自の`type`を書いておくと、その`type`の`condition`が`"True"`になるまで、kubeletはPodをReadyにしません。
+> - インターフェース: Podの`status.conditions`。外部のコントローラーが、独自の`type`の`condition`を書き込みます。
+> - Readiness Gateは第5章で、拡張ポイントの全体像は第13章で扱います。
 
 ### specやstatusを持たないオブジェクト
 
@@ -663,6 +675,52 @@ FIELDS:
 `kubectl explain`は、クラスターのkube-apiserverから項目の定義を取得して表示します。そのため、拡張のOSSが追加した種類のオブジェクトでも、同じように調べられます。
 
 
+## クラウドではどうなっているか
+
+クラウド上のクラスターでは、クラウドのリソースに関する情報も、本章で見た骨組みに沿ってオブジェクトに表れます。前章で紹介したcloud-controller-managerが書き込んだものを中心に、骨組みの観点から見てみます。
+
+### Nodeのラベルとspec
+
+次は、AWSのクラスターでのNodeオブジェクトの例です（一部）。
+
+```yaml
+apiVersion: v1
+kind: Node
+metadata:
+  labels:
+    node.kubernetes.io/instance-type: m5.large
+    topology.kubernetes.io/region: ap-northeast-1
+    topology.kubernetes.io/zone: ap-northeast-1a
+    ...
+  name: ip-10-0-1-23.ap-northeast-1.compute.internal
+spec:
+  providerID: aws:///ap-northeast-1a/i-0123456789abcdef0
+  ...
+```
+
+`metadata.labels`には、そのノードのVMのインスタンスタイプ、リージョン、ゾーンが、Kubernetesが予約しているプレフィックスつきのラベルとして書き込まれています。ラベルはオブジェクトを選び出すための目印なので、これらを使えば「特定のゾーンのノード」「GPUを積んだインスタンスタイプのノード」のように、クラウドの属性でノードを選び出せます。Podをどのノードで動かすかをこうしたラベルで指定する方法は、第6章で扱います。
+
+`spec.providerID`は、このノードがクラウドのどのVMなのかを表すIDです。cloud-controller-managerは、このIDを手がかりにクラウドのAPIでVMを調べます。名前ではなく`uid`で親を記録していた`ownerReferences`と同じく、取り違えのない対応づけに使われています。
+
+### Serviceのstatusとアノテーション
+
+前章で見た`type: LoadBalancer`のServiceでは、ロードバランサーのアドレスが`status.loadBalancer`に書き込まれていました。本章で説明したとおり、`status`は実際の状態そのものではなく、その記録です。この場合の実際の状態は、クラウドにあるロードバランサーです。
+
+ロードバランサーの細かな設定は、アノテーションで指定することがよくあります。たとえばAWSのクラスターでは、次のアノテーションをつけると、インターネットに公開しない内部向けのロードバランサーを作るよう指定できます。
+
+```yaml
+metadata:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+```
+
+Serviceの`spec`には、クラウドごとに異なる細かな設定を書く項目はありません。そのため、クラウドごとの設定は、それぞれのコントローラーが読み取るアノテーションで補われています。本章のコラムで紹介した、Ingressの細かな設定を実装ごとのアノテーションで書く使い方と同じ構図です。アノテーションのキーと書ける値はクラウドやコントローラーごとに異なるので、使っている環境のドキュメントで確かめる必要があります。
+
+### クラウドのリソースそのものをオブジェクトにする
+
+ここまでの例は、Kubernetesのオブジェクトにクラウドの情報が書き込まれるものでした。さらに進んで、クラウドのリソースそのものを、独自の種類のオブジェクトとして扱う方法もあります。第1章で紹介したCrossplaneのようなOSSは、データベースやストレージのバケットといったクラウドのリソースを表す種類を追加します。それらのオブジェクトの`spec`にはクラウドのリソースのあるべき状態を書き、`status`にはその記録が書き込まれます。骨組みは、本章で見たものと変わりません。こうした仕組みは、第14章で扱います。
+
+
 ## まとめ
 
 - Kubernetesのオブジェクトの多くは、`apiVersion`、`kind`、`metadata`、`spec`、`status`の5つの項目でできています。
@@ -670,3 +728,4 @@ FIELDS:
 - `metadata`には、名前やNamespace、ラベル、アノテーションなどが入ります。ラベルはオブジェクトを選び出すための目印、アノテーションは付加的な情報です。
 - `spec`はあるべき状態、`status`は実際の状態を利用者がわかるように記録したものです。
 - DeploymentやReplicaSetは、Pod Templateを使ってPodの雛形を受け渡し、ラベルセレクターで管理するPodを選び出しています。
+- クラウド上のクラスターでは、ゾーンやインスタンスタイプ、ロードバランサーのアドレスといったクラウドの情報も、ラベルや`status`などの骨組みに沿ってオブジェクトに書き込まれます。
