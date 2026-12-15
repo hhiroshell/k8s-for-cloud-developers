@@ -31,7 +31,7 @@
 
 ## 章立てと各章の内容
 
-### 第1部 Kubernetesの考え方
+### 第1部 Kubernetesを貫く設計思想
 
 #### 1章 Kubernetesとコンテナ・オーケストレーション（既存、約9p）
 
@@ -55,7 +55,7 @@
 - クラウド: クラウドのリソースもKubernetesのオブジェクトとして表現されること（ServiceのLB、Nodeのラベルやprovider ID）
 - 後の章の伏線: conditions（5章のReadiness Gate）、metadataのfinalizersとownerReferences（14章）
 
-### 第2部 Podとノード
+### 第2部 Podとコンピューティングリソース
 
 #### 4章 Podの実体（約20p）
 
@@ -114,19 +114,19 @@
 | 割り当てを決めるもの | PVコントローラー、provisioner | kube-scheduler |
 | ノードでの準備 | kubelet → CSI（ステージングとマウント） | kubelet → DRAドライバー（CDIでデバイスを注入） |
 
-### 第3部 つなぐ・守る
+### 第3部 ネットワーク
 
-#### 8章 クラスタ内ネットワーク（約25p）
+#### 8章 クラスター内ネットワーク（約25p）
 
 - Kubernetesのネットワークモデル（すべてのPodが互いに通信できる）
 - CNIによるPodへのIP割り当て（4章のpauseコンテナの回収）
 - Service、EndpointSlice、kube-proxy
-- クラスタ内DNS
+- クラスター内DNS
 - readinessとEndpointSliceの関係、終了時の競合（5章の回収）
 - 拡張ポイント: CNI
 - クラウド: VPCネイティブなCNI（PodのIPがVPCのIPになる）と、オーバーレイ方式との違い
 
-#### 9章 クラスタ外との通信とNetwork Policy（約20p）
+#### 9章 クラスター外との通信とNetwork Policy（約20p）
 
 - NodePortと `type: LoadBalancer`
 - IngressとGateway API
@@ -134,6 +134,8 @@
 - Network Policy（実装はCNIによって決まる）
 - 拡張ポイント: IngressやGateway APIを実装するコントローラー
 - クラウド: cloud-controller-managerによるLBの作成。LBのコントローラーがReadiness Gateを使い、LBに登録されるまでPodをReadyにしない例（5章の回収。ローリングアップデートで新しいPodがLBに登録される前に古いPodが消える問題を防ぐ）
+
+### 第4部 アクセス制御とマルチテナンシー
 
 #### 10章 APIへのアクセス制御（約20p）
 
@@ -145,7 +147,7 @@
   - 組み込みのプラグイン（ServiceAccount、LimitRanger、DefaultStorageClass）。普段のPodも気付かないうちに書き換えられていることを示す
   - Mutating/Validating Webhook、CELで書けるAdmissionPolicy、Pod Security Admission
   - 「書き換えてから検証する」順番の意味
-  - Admissionは書き込みのときに1回だけ動き、Reconciliationループではない。Webhookの設定を変えても既存のPodは書き換わらない。マニフェストとクラスタ上の内容がずれ、GitOpsの差分にも出る
+  - Admissionは書き込みのときに1回だけ動き、Reconciliationループではない。Webhookの設定を変えても既存のPodは書き換わらない。マニフェストとクラスター上の内容がずれ、GitOpsの差分にも出る
 - サイドカー自動注入の種明かし（5章の回収）
 - Webhookを実際に書くハンズオンは14章に回す
 - 拡張ポイント: 認証Webhook、認可Webhook、Admission Webhook
@@ -155,14 +157,14 @@
 
 狙い: これまでの章で出てきた道具を組み合わせる。
 
-- Namespaceで分けるか、クラスタで分けるか
+- Namespaceで分けるか、クラスターで分けるか
 - RBACによる権限の分離、ResourceQuotaとLimitRange
 - Network Policyによる通信の分離（仕組みは9章、ここでは使い方に絞る）
 - taintとノードプールによるノードの分離
 - Admissionによるポリシーの強制（ラベルやnodeSelectorの付与など）
-- クラウド: クラスタを分けた場合のコストと運用、テナントごとのノードプール
+- クラウド: クラスターを分けた場合のコストと運用、テナントごとのノードプール
 
-### 第4部 自動化と拡張
+### 第5部 自動化と拡張
 
 #### 12章 メトリクスとオートスケーリング（約25p）
 
@@ -173,7 +175,7 @@
 - HPA（使用率はrequestsを基準に計算する。6章が前提）、VPA
 - カスタムメトリクスと外部メトリクス（KEDAなど）
 - Cluster Autoscaler、Karpenter
-- 山場の図: 2章の「Reconciliationループの連鎖」を、クラスタ全体とクラウドにまで広げる
+- 山場の図: 2章の「Reconciliationループの連鎖」を、クラスター全体とクラウドにまで広げる
   - metrics-server → Metrics API → HPA → `Deployment.spec.replicas` を書き換え → ReplicaSet → Pod（Pending） → Cluster Autoscaler → クラウドAPIでノード追加 → kube-schedulerが配置
 - 拡張ポイント: Aggregation Layer、カスタム/外部メトリクスのAPI
 - クラウド: ノードの追加はクラウドAPIの呼び出しであること。スケールにかかる時間とコスト
