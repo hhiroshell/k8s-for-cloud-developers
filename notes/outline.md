@@ -1,0 +1,266 @@
+執筆メモ: 章立てと各章の内容
+===
+
+執筆者用のメモです。各章で書く内容の計画と、章をまたぐ方針をまとめています。書き進めながら随時更新します。
+
+## 全体の方針
+
+- **主題はReconciliationループ**。2章で示した考え方を各章で使い、14章で「自分で書く」ところに戻って締める。
+- **対象バージョンを明記する**。DRAなど変化中の機能を扱うため、本の冒頭で対象とするKubernetesのバージョンを書く。
+- **拡張ポイントは、それが必要になるテーマの章で紹介する**。独立した「拡張ポイント」の章で一から説明するのではなく、13章で全体像として整理し直す。
+
+### 各章に置く決まった仕掛け
+
+#### 「クラウドではどうなっているか」の節
+
+章末（「まとめ」の直前）に、`## クラウドではどうなっているか` という見出しで置く。その章で説明した仕組みが、クラウドやマネージドKubernetesではどう実現されているかを書く。
+
+「クラウド連携とは、Reconciliationループがクラウドのリソースにまで手を伸ばすことだ」という見方を、本全体を通して打ち出す（2章の、外部システムを操作するコントローラーの図が起点）。
+
+#### 「拡張ポイント」の囲み
+
+拡張ポイントが出てくる箇所に、次の形式で置く。内容は3行程度。
+
+```markdown
+> [!TIP]
+> **拡張ポイント: CRI**
+> - 差し替えられるもの: ...
+> - インターフェース: ...
+> - 13章で全体像を整理します。
+```
+
+## 章立てと各章の内容
+
+### 第1部 Kubernetesを貫く設計思想
+
+#### 1章 Kubernetesとコンテナ・オーケストレーション（既存、約9p）
+
+- コンテナの特徴と広まり方、大量のコンテナを運用するときの課題
+- オーケストレーションで得られるもの（宣言的な管理、自己修復、ローリングアップデート）
+- クラウド: マネージドKubernetesという選択肢
+
+#### 2章 ReconciliationループとKubernetesのアーキテクチャ（既存、約19p）
+
+- Reconciliationループの性質、ループの連鎖、DeploymentとReplicaSet
+- ノードでコンテナが動くまでの連鎖、アーキテクチャ
+- 拡張ポイント: kube-schedulerを差し替えられること（6章、13章への伏線）
+- クラウド: マネージドなコントロールプレーンとcloud-controller-manager。cloud-controller-managerは「外部システムを操作するコントローラー」の代表例として、本全体の伏線になる
+
+#### 3章 Kubernetesオブジェクトの基本構造（既存、約24p）
+
+- GVK（グループ、バージョン、種類）、metadata（名前、Namespace、ラベル、アノテーション）
+- spec、status、conditions
+- 構造を意識してDeployment、ReplicaSet、Podを読む
+- 拡張ポイント: CRDで独自のkindを追加できること（14章への伏線）
+- クラウド: クラウドのリソースもKubernetesのオブジェクトとして表現されること（ServiceのLB、Nodeのラベルやprovider ID）
+- 後の章の伏線: conditions（5章のReadiness Gate）、metadataのfinalizersとownerReferences（14章）
+
+### 第2部 Podとコンピューティングリソース
+
+#### 4章 Podの実体（約20p）
+
+狙い: 2章の「ノードでの連鎖」を、さらに下のレイヤーまで掘り下げる。
+
+- kubeletの役割と、Podを同期するループ
+- CRIとコンテナランタイム（containerd、OCIランタイム）
+- pauseコンテナと、Pod内で共有されるnamespace
+- cgroupによるリソース制限（requests/limitsの実体として、6章への伏線）
+- ボリュームのマウント。ConfigMapとSecretは、kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）
+- 拡張ポイント: CRI
+- クラウド: ノード＝クラウドのVM、ノードイメージ、ノードを意識しない実行形態
+
+#### 5章 Podのライフサイクル（約20p）
+
+- phaseとconditions
+- initコンテナとネイティブサイドカー
+- Probe（startup、liveness、readiness）
+- ライフサイクルフックと終了処理（SIGTERM、preStop、猶予期間）
+  - Serviceから外れるタイミングとの競合を予告する（8章で回収）
+- restartPolicyとCrashLoopBackOff
+- Readiness Gateの仕組み（9章で回収）
+- サイドカーが自動で注入される現象を紹介する（10章で種明かし）
+- 拡張ポイント: Readiness Gate
+- クラウド: スポットインスタンスの中断とGraceful Node Shutdown
+
+#### 6章 スケジューリングとリソース（約20p）
+
+- requests/limits、QoSクラス、OOMとeviction
+- kube-schedulerの動き（候補の絞り込みと採点）
+- nodeSelectorとaffinity、taintとtoleration、topology spread
+- priorityとpreemption
+- Scheduling Gate
+- 拡張ポイント: Scheduling Frameworkのプラグイン、Scheduling Gate
+- クラウド: ノードプールとインスタンスタイプ、ゾーン分散、スポットインスタンスの使い分け
+
+#### 7章 ストレージとデバイス（約25p）
+
+- Volume、PV、PVC、StorageClass、動的プロビジョニング
+- CSIの流れ（作成 → アタッチ → マウント）を、Reconciliationループの観点で追う
+- `WaitForFirstConsumer` によるスケジューラーとの連携
+- StatefulSet（安定したID、volumeClaimTemplates）
+- Device Plugin: GPUを個数で数える仕組みとその限界（属性で選べない、共有や分割ができない）
+- DRA: ResourceClaim、DeviceClass、ResourceSlice
+  - 下のストレージとの対応表で説明する
+  - ストレージはPVを動的に作れるが、デバイスはノードにあるものを割り当てるだけ。そのためスケジューラーが割り当てを決める
+- 拡張ポイント: CSI、Device Plugin、DRA
+- クラウド: ブロックストレージとゾーン制約、ファイルストレージ、GPUインスタンス
+
+| 役割 | ストレージ | デバイス（DRA） |
+|---|---|---|
+| Podからの要求 | PersistentVolumeClaim | ResourceClaim |
+| 種類の定義 | StorageClass | DeviceClass |
+| 実体の情報 | PersistentVolume | ResourceSlice（ドライバーが公開する） |
+| ドライバー | CSIドライバー | DRAドライバー |
+| 割り当てを決めるもの | PVコントローラー、provisioner | kube-scheduler |
+| ノードでの準備 | kubelet → CSI（ステージングとマウント） | kubelet → DRAドライバー（CDIでデバイスを注入） |
+
+### 第3部 ネットワーク
+
+#### 8章 クラスター内ネットワーク（約25p）
+
+- Kubernetesのネットワークモデル（すべてのPodが互いに通信できる）
+- CNIによるPodへのIP割り当て（4章のpauseコンテナの回収）
+- Service、EndpointSlice、kube-proxy
+- クラスター内DNS
+- readinessとEndpointSliceの関係、終了時の競合（5章の回収）
+- 拡張ポイント: CNI
+- クラウド: VPCネイティブなCNI（PodのIPがVPCのIPになる）と、オーバーレイ方式との違い
+
+#### 9章 クラスター外との通信とNetwork Policy（約20p）
+
+- NodePortと `type: LoadBalancer`
+- IngressとGateway API
+- Egress（外部への通信、NAT、Egress Gateway）
+- Network Policy（実装はCNIによって決まる）
+- 拡張ポイント: IngressやGateway APIを実装するコントローラー
+- クラウド: cloud-controller-managerによるLBの作成。LBのコントローラーがReadiness Gateを使い、LBに登録されるまでPodをReadyにしない例（5章の回収。ローリングアップデートで新しいPodがLBに登録される前に古いPodが消える問題を防ぐ）
+
+### 第4部 アクセス制御とマルチテナンシー
+
+#### 10章 APIへのアクセス制御（約20p）
+
+- kube-apiserverがリクエストを処理する順番
+  - 認証 → 認可 → Mutating Admission → スキーマ検証 → Validating Admission → etcdへ保存
+- 認証: ユーザー（証明書、OIDC）とServiceAccount（トークン）
+- 認可: RBAC（Role、ClusterRole、Binding、集約ClusterRole）
+- Admission
+  - 組み込みのプラグイン（ServiceAccount、LimitRanger、DefaultStorageClass）。普段のPodも気付かないうちに書き換えられていることを示す
+  - Mutating/Validating Webhook、CELで書けるAdmissionPolicy、Pod Security Admission
+  - 「書き換えてから検証する」順番の意味
+  - Admissionは書き込みのときに1回だけ動き、Reconciliationループではない。Webhookの設定を変えても既存のPodは書き換わらない。マニフェストとクラスター上の内容がずれ、GitOpsの差分にも出る
+- サイドカー自動注入の種明かし（5章の回収）
+- Webhookを実際に書くハンズオンは14章に回す
+- 拡張ポイント: 認証Webhook、認可Webhook、Admission Webhook
+- クラウド: クラウドIAMとの認証連携、Workload Identity
+
+#### 11章 マルチテナンシー（約15p）
+
+狙い: これまでの章で出てきた道具を組み合わせる。
+
+- Namespaceで分けるか、クラスターで分けるか
+- RBACによる権限の分離、ResourceQuotaとLimitRange
+- Network Policyによる通信の分離（仕組みは9章、ここでは使い方に絞る）
+- taintとノードプールによるノードの分離
+- Admissionによるポリシーの強制（ラベルやnodeSelectorの付与など）
+- クラウド: クラスターを分けた場合のコストと運用、テナントごとのノードプール
+
+### 第5部 自動化と拡張
+
+#### 12章 メトリクスとオートスケーリング（約25p）
+
+狙い: 人の代わりにメトリクスを見て、specを書き換えるコントローラーを扱う。これまでの章では人がspecを書いていたので、一段上がる章になる。
+
+- メトリクスの流れ: kubelet → metrics-server → Metrics API（Aggregation Layer。`metrics.k8s.io` を例にすると動機付けしやすい）
+- kube-state-metricsとPrometheus（オブジェクトのspec/statusがメトリクスになる。3章とつながる）
+- HPA（使用率はrequestsを基準に計算する。6章が前提）、VPA
+- カスタムメトリクスと外部メトリクス（KEDAなど）
+- Cluster Autoscaler、Karpenter
+- 山場の図: 2章の「Reconciliationループの連鎖」を、クラスター全体とクラウドにまで広げる
+  - metrics-server → Metrics API → HPA → `Deployment.spec.replicas` を書き換え → ReplicaSet → Pod（Pending） → Cluster Autoscaler → クラウドAPIでノード追加 → kube-schedulerが配置
+- 拡張ポイント: Aggregation Layer、カスタム/外部メトリクスのAPI
+- クラウド: ノードの追加はクラウドAPIの呼び出しであること。スケールにかかる時間とコスト
+
+#### 13章 拡張ポイントの全体像（約18p）
+
+狙い: 各章で見てきた拡張ポイントを、Kubernetesでクラウドを実装したい読者向けに一気に把握できるよう整理し直す。
+
+- 2章のアーキテクチャ図に、拡張ポイントを重ねた地図
+  - kube-apiserver: CRD、Aggregation Layer、Admission（Webhook/Policy）、認証Webhook、認可Webhook
+  - コントローラー: カスタムコントローラー、cloud-controller-manager
+  - kube-scheduler: Scheduling Frameworkのプラグイン
+  - kubelet/ノード: CRI、CNI、CSI、Device Plugin、DRA、credential provider
+  - クライアント: kubectlプラグイン
+- 目的で分類する
+
+| 目的 | 拡張手段 | 初出の章 |
+|---|---|---|
+| APIを増やす | CRD、Aggregation Layer | 12、14 |
+| 書き込みに介入する | Mutating/Validating Admission | 10 |
+| 認証・認可をつなぐ | 認証Webhook、認可Webhook | 10 |
+| 判断を差し替える | Schedulerプラグイン、オートスケーラー | 6、12 |
+| ノードの実装を差し替える | CRI、CNI、CSI、Device Plugin、DRA | 4、7、8 |
+| 処理の進行に条件を足す | Scheduling Gate、Readiness Gate、Finalizer | 5、6、14 |
+| クラウドとつなぐ | cloud-controller-manager | 2 |
+
+- 「処理の進行に条件を足す」仕組みは、Podの一生（配置 → Ready → 削除）の3か所にあるゲートとして図にする
+
+| 仕組み | 止める処理 | 外部のコントローラーがすること |
+|---|---|---|
+| Scheduling Gate | スケジューリングの開始 | `spec.schedulingGates` から自分のgateを外す |
+| Readiness Gate | Ready判定（Serviceへの登録） | `status.conditions` に条件を書く |
+| Finalizer | 削除の完了 | 後片付けが済んだら `metadata.finalizers` から外す |
+
+- インターフェースの形で分類する。形が違う理由（kube-apiserverから呼ぶのかkubeletから呼ぶのか、常駐させるか都度呼び出すか）も説明する
+  - HTTPのWebhook: Admission、認証、認可
+  - Unixソケット経由のgRPC: CRI、CSI、Device Plugin、DRA
+  - バイナリの実行: CNI、credential provider
+  - APIオブジェクトのフィールドやwatch: コントローラー全般、各種ゲート
+- それまでの章で軽く触れただけのものを補う: 認証/認可Webhook、cloud-controller-manager、Scheduling Framework、kubectlプラグイン
+- ケーススタディ: Kubernetesの上でマネージドDBサービスを作るなら、どの拡張手段を組み合わせるか
+  - CRDとコントローラーを中心に、Admissionでデフォルト値とポリシー、CSIでストレージ、cloud-controller-managerでLB、RBACで権限
+  - 中心にあるカスタムコントローラーを掘り下げる、として14章に入る
+
+#### 14章 カスタムコントローラーとCRD（約25p）
+
+- CRD（スキーマ、バージョン、statusサブリソース）
+- コントローラーの実装（informer、work queue、controller-runtime）
+  - 2章のReconciliationループを自分で書く
+- FinalizerとownerReferences（3章の回収）
+- defaulting webhookとvalidation webhook（kubebuilder）
+  - Webhookで書き換えるか、コントローラーで直し続けるか、という設計判断
+- Operatorパターン
+- クラウド: クラウドのリソースをCRDで管理する（Crossplane、ACKなど）
+- 締めくくり: Reconciliationループに戻る
+
+### 付録
+
+#### 監視とトラブルシューティング（約10p）
+
+- Events、ログ、`kubectl describe` と `kubectl debug`
+- よく見る状態の読み方（Pending、CrashLoopBackOff、ImagePullBackOff）
+
+## 章をまたぐ伏線と回収
+
+| 伏線 | 回収 |
+|---|---|
+| 2章 外部システムを操作するコントローラー | 各章のクラウドの節、13章のcloud-controller-manager |
+| 3章 conditions | 5章のReadiness Gate、13章のゲート系の分類 |
+| 3章 metadataのfinalizers、ownerReferences | 14章 |
+| 4章 cgroup | 6章のrequests/limits、12章のHPA |
+| 4章 pauseコンテナ | 8章のCNI |
+| 5章 終了処理の競合 | 8章のEndpointSlice |
+| 5章 Readiness Gate | 9章のLBとの連携 |
+| 5章 サイドカーの自動注入 | 10章のMutating Admission |
+
+## 分量の見込み
+
+一般的な技術書の組版（1ページ40字×34行前後）で換算した見込み。
+
+- 本文: 約285ページ（1〜3章で約52ページ、4〜14章で約233ページ）
+- 付録: 約10ページ
+- 前付けと後付けを含めて: 約300ページ
+
+250〜280ページに抑えたい場合の調整案:
+
+- 8章と9章をまとめる（約−15p）。一番影響の少ない削り方
+- 11章を10章の後半に吸収する（約−5p）
