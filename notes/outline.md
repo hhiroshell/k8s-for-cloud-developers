@@ -57,17 +57,25 @@
 
 ### 第2部 Podとコンピューティングリソース
 
-#### 4章 Podの実体（約20p）
+#### 4章 Podの実体（ドラフト済み）
 
-狙い: 2章の「ノードでの連鎖」を、さらに下のレイヤーまで掘り下げる。
+狙い: 2章の「ノードでの連鎖」を、さらに下のレイヤーまで掘り下げる。Node上にワークロードの実態としてのPodが作られるまでの過程を追いながら、Podの性質と、それがどう実現されているかを理解する。ライフサイクルは5章に回し、仕組みに焦点を当てる。
 
-- kubeletの役割と、Podを同期するループ
-- CRIとコンテナランタイム（containerd、OCIランタイム）
-- pauseコンテナと、Pod内で共有されるnamespace
-- cgroupによるリソース制限（requests/limitsの実体として、6章への伏線）
-- ボリュームのマウント。ConfigMapとSecretは、kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）
+- 2章からのつなぎ: kubeletの役割と、Podを同期するループ（static Podも紹介）
+- Podがノードに作られるまで（kubeletの処理順に沿う）
+  1. Podを受け入れるかの判断
+  2. cgroupの作成（requests/limitsの実体として、6章への伏線）
+  3. ボリュームの準備。ConfigMapとSecretは、kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）。VolumeはPodに対して作られ、複数のコンテナがマウントできる
+  4. サンドボックスの作成: pauseコンテナと、Pod内で共有されるnamespace。CNIによるPodのIPアドレスの割り当て（仮想NICの作成）
+  5. イメージの取得、コンテナの作成・起動
+  6. statusの書き込み
+- CRIとコンテナランタイム（containerd、shim、OCIランタイム、RuntimeClass）
+- Podの性質の整理 → 一つのホストのような振る舞い
+  - IPは一つ（Multusは扱わない）
+  - Volumeは複数コンテナで共有
+  - 作成、削除のライフサイクルの単位（ライフサイクルが異なるワークロードを一つのPodに入れてはいけない）
 - 拡張ポイント: CRI
-- クラウド: ノード＝クラウドのVM、ノードイメージ、ノードを意識しない実行形態
+- クラウド: ノード＝クラウドのVM、ノードイメージ、ノードを意識しない実行形態（Autopilot、Auto Mode、Fargate、Virtual Kubelet）
 
 #### 5章 Podのライフサイクル（約20p）
 
