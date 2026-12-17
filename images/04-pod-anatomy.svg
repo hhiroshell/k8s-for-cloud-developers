@@ -41,7 +41,7 @@
 
   <!-- eth0 -->
   <rect x="404" y="86" width="128" height="28" rx="6" fill="#ffffff" stroke="#1f6f8b" stroke-width="1.2"/>
-  <text x="468" y="105" class="sm mono" text-anchor="middle">eth0 10.244.1.7</text>
+  <text x="468" y="105" class="sm mono" text-anchor="middle">eth0 10.244.1.4</text>
 
   <!-- コンテナ -->
   <g stroke-width="1.2">
