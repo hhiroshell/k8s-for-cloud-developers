@@ -47,3 +47,5 @@
 このリポジトリの内容は、[クリエイティブ・コモンズ 表示 4.0 国際 ライセンス（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で提供します。
 
 ただし、`images/irasutoya/` 以下の画像は CC BY 4.0 の対象外です。これらの画像には[いらすとや](https://www.irasutoya.com/)のイラストが含まれており、その著作権はいらすとや（みふねたかし氏）にあります。再利用する場合は、いらすとやの[ご利用について](https://www.irasutoya.com/p/terms.html)に従ってください。
+
+`images/03-dont-think-feel.jpg` も CC BY 4.0 の対象外です。この画像は 1973 年に AP 通信が配信したブルース・リーの写真で、[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Photo_of_Bruce_Lee_distributed_by_the_Associated_Press_after_his_death.jpg) で米国のパブリックドメイン（PD-US-no notice）として公開されているものを使っています。
