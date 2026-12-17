@@ -61,19 +61,25 @@
 
 狙い: 2章の「ノードでの連鎖」を、さらに下のレイヤーまで掘り下げる。Node上にワークロードの実態としてのPodが作られるまでの過程を追いながら、Podの性質と、それがどう実現されているかを理解する。ライフサイクルは5章に回し、仕組みに焦点を当てる。
 
-- 2章からのつなぎ: kubeletの役割と、Podを同期するループ（static Podも紹介）
-- Podがノードに作られるまで（kubeletの処理順に沿う）
-  1. Podを受け入れるかの判断
-  2. cgroupの作成（requests/limitsの実体として、6章への伏線）
-  3. ボリュームの準備。ConfigMapとSecretは、kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）。VolumeはPodに対して作られ、複数のコンテナがマウントできる
-  4. サンドボックスの作成: pauseコンテナと、Pod内で共有されるnamespace。CNIによるPodのIPアドレスの割り当て（仮想NICの作成）
-  5. イメージの取得、コンテナの作成・起動
-  6. statusの書き込み
-- CRIとコンテナランタイム（containerd、shim、OCIランタイム、RuntimeClass）
+構成の方針: 結論（動いているPodと構成図）を先に見せ、部品ごとに種明かしをしてから、最後に時系列で組み立て直す。
+
+- Podを動かしてみる: manifestを適用し、port-forwardでブラウザから見る。ConfigMapの書き換え、localhostでの通信、ホスト名を観察する
+- Podの構成図: 部品（ボリューム、ConfigMapのボリューム、サンドボックス、eth0と仮想NIC、cgroup）と、観察した振る舞いの対応
+- 部品ごとの仕組み
+  - ボリューム: VolumeはPodに対して作られ（manifestではspec直下）、複数のコンテナがマウントできる
+  - ConfigMapの同期: kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）
+  - サンドボックスとnamespace: pauseコンテナと、Pod内で共有されるnamespace
+  - PodのIPアドレス: CNIによる仮想NICの作成とIPの割り当て
+  - cgroup: requests/limitsの実体（6章への伏線）
 - Podの性質の整理 → 一つのホストのような振る舞い
   - IPは一つ（Multusは扱わない）
   - Volumeは複数コンテナで共有
   - 作成、削除のライフサイクルの単位（ライフサイクルが異なるワークロードを一つのPodに入れてはいけない）
+- kubeletがPodを作るまで
+  - kubeletの役割と、Podを同期するループ（static Podも紹介）
+  - 組み立ての順番（受け入れの判断 → cgroup → ボリューム → サンドボックス → コンテナ → status）。構成図に番号を重ねた図で示す
+  - イベントで確かめる。存在しないConfigMapを参照するPodでFailedMountを起こし、ボリュームの準備が先に行われることと、kubeletが試し続けることを見せる
+  - CRIとコンテナランタイム（containerd、shim、OCIランタイム、RuntimeClass）
 - 拡張ポイント: CRI
 - クラウド: ノード＝クラウドのVM、ノードイメージ、ノードを意識しない実行形態（Autopilot、Auto Mode、Fargate、Virtual Kubelet）
 
