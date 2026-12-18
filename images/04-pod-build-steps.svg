@@ -42,7 +42,7 @@
 
   <!-- eth0 -->
   <rect x="404" y="86" width="128" height="28" rx="6" fill="#ffffff" stroke="#1f6f8b" stroke-width="1.2"/>
-  <text x="468" y="105" class="sm mono" text-anchor="middle">eth0 10.244.1.4</text>
+  <text x="468" y="105" class="sm mono" text-anchor="middle">eth0 10.244.1.2</text>
 
   <!-- コンテナ -->
   <g stroke-width="1.2">
@@ -60,7 +60,7 @@
   </g>
   <g class="sm muted">
     <text x="84" y="190">namespaceを</text>
-    <text x="84" y="208">持ち続ける</text>
+    <text x="84" y="208">保ち続ける</text>
     <text x="212" y="190">mount・PIDの</text>
     <text x="212" y="208">namespaceは個別</text>
     <text x="406" y="190">mount・PIDの</text>

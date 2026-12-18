@@ -8,6 +8,8 @@
 - **主題はReconciliationループ**。2章で示した考え方を各章で使い、14章で「自分で書く」ところに戻って締める。
 - **対象バージョンを明記する**。DRAなど変化中の機能を扱うため、本の冒頭で対象とするKubernetesのバージョンを書く。
 - **拡張ポイントは、それが必要になるテーマの章で紹介する**。独立した「拡張ポイント」の章で一から説明するのではなく、13章で全体像として整理し直す。
+- **本文は、ノードにVMを使う環境を想定して書く**。読者が使うのは、クラウドのマネージドKubernetesのような、ノードがVMのクラスターだと想定する。kindに固有の手順（`docker exec`でノードに入るなど）や、kindに固有の出力（kindnet、cgroupの階層の名前など）に頼った説明はしない。ノードの中を調べるときは、`kubectl debug node/...`のように、どの環境でも使える方法を使う。
+- **動作確認は、執筆中はkind、最後の見直しはクラウドで行う**。各章の執筆中のコマンドの確認や出力の取得は、kindで行ってよい。すべての章を書き終えたあとの最後の見直しで、クラウドのディストリビューション（EKS、GKE、AKSなど）を使って全章のコマンドを通しで検証し、出力と文章を修正する。
 
 ### 各章に置く決まった仕掛け
 
@@ -70,7 +72,7 @@
   - ConfigMapの同期: kubeletがボリュームとして中身を同期する（kubelet内のReconciliationの例）
   - サンドボックスとnamespace: pauseコンテナと、Pod内で共有されるnamespace
   - PodのIPアドレス: CNIによる仮想NICの作成とIPの割り当て
-  - cgroup: requests/limitsの実体（6章への伏線）
+  - cgroup: limitsの実体を簡単に。詳細は11章（マルチテナンシー）に譲る
 - Podの性質の整理 → 一つのホストのような振る舞い
   - IPは一つ（Multusは扱わない）
   - Volumeは複数コンテナで共有
@@ -176,6 +178,7 @@
 - Network Policyによる通信の分離（仕組みは9章、ここでは使い方に絞る）
 - taintとノードプールによるノードの分離
 - Admissionによるポリシーの強制（ラベルやnodeSelectorの付与など）
+- リソース制限の仕組み（4章で簡単に触れたcgroupの詳細。Podとコンテナのcgroupの階層、QoSクラス、limitsを超えたときの振る舞い）。6章のrequests/limitsとの分担は、6章を書くときに整理する
 - クラウド: クラスターを分けた場合のコストと運用、テナントごとのノードプール
 
 ### 第5部 自動化と拡張
@@ -260,7 +263,7 @@
 | 2章 外部システムを操作するコントローラー | 各章のクラウドの節、13章のcloud-controller-manager |
 | 3章 conditions | 5章のReadiness Gate、13章のゲート系の分類 |
 | 3章 metadataのfinalizers、ownerReferences | 14章 |
-| 4章 cgroup | 6章のrequests/limits、12章のHPA |
+| 4章 cgroup | 6章のrequests/limits、11章のリソース制限、12章のHPA |
 | 4章 pauseコンテナ | 8章のCNI |
 | 5章 終了処理の競合 | 8章のEndpointSlice |
 | 5章 Readiness Gate | 9章のLBとの連携 |

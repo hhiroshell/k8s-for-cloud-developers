@@ -73,12 +73,12 @@ spec:
       name: web-config
 ```
 
-1つ目のオブジェクトはConfigMapです。第3章で触れたとおり、ConfigMapは設定値を保存するためのオブジェクトで、ここでは`message`というキーに文字列を入れています。
+1つ目のオブジェクトはConfigMapです。ConfigMapは、設定値をキーと値の組で保存するためのオブジェクトです。アプリの設定を、コンテナのイメージとは別に管理したいときに使います。ここでは、`message`というキーに文字列を入れています。
 
 2つ目のオブジェクトがPodです。このPodには、2つのコンテナがあります。
 
-- **nginx**: Webサーバーです。`/usr/share/nginx/html`にあるファイルを配信します。
-- **writer**: 5秒ごとに、ConfigMapの`message`の内容と現在時刻を、HTMLとして`/html/index.html`に書き込みます。
+- **nginx**: Webサーバーです。コンテナの中の`/usr/share/nginx/html`にあるファイルを配信します。
+- **writer**: 5秒ごとに、ConfigMapの`message`の内容と現在時刻を、HTMLとしてコンテナの中の`/html/index.html`に書き込みます。
 
 `spec.volumes`には、`html`と`config`の2つのボリュームを定義しています。`html`は、Podのために空のディレクトリを用意する`emptyDir`というボリュームで、nginxとwriterの両方がマウントしています。`config`は、ConfigMapの内容をファイルとして見せるボリュームで、writerがマウントしています。つまり、writerがConfigMapの内容を読んで書いたファイルを、nginxが配信する、という構成です。
 
@@ -101,10 +101,10 @@ kubectl get pod web -o wide
 
 ```
 NAME   READY   STATUS    RESTARTS   AGE     IP           NODE          NOMINATED NODE   READINESS GATES
-web    2/2     Running   0          2m33s   10.244.1.4   kind-worker   <none>           <none>
+web    2/2     Running   0          60s     10.244.1.2   kind-worker   <none>           <none>
 ```
 
-READY列の`2/2`は、2つのコンテナのうち2つが準備できていることを表します。本章の出力は、kindで作った、コントロールプレーン・ノードとワーカー・ノード（kind-worker）が1つずつのクラスターでの一例です。IPアドレスやノードの名前などは、環境によって異なります。
+READY列の`2/2`は、2つのコンテナのうち2つが準備できていることを表します。本章の出力は一例で、IPアドレスやノードの名前などは環境によって異なります。
 
 ### ブラウザで見る
 
@@ -133,7 +133,7 @@ curl http://localhost:8080
 
 ```
 <h1>Hello from ConfigMap</h1>
-<p>Thu Dec 17 00:40:22 UTC 2026</p>
+<p>Fri Dec 18 05:21:10 UTC 2026</p>
 ```
 
 ### ConfigMapを書き換えてみる
@@ -150,22 +150,33 @@ configmap/web-config patched
 
 すぐには変わりませんが、1分ほど待ってからブラウザを再読み込みすると、表示が変わります。
 
+![ConfigMapを書き換えてから1分ほど待ってブラウザを再読み込みすると、見出しが「Hello again」に変わっている](images/04-browser-updated.png)
+
+`curl`でも確かめてみます。
+
 ```bash
 curl http://localhost:8080
 ```
 
 ```
 <h1>Hello again</h1>
-<p>Thu Dec 17 00:41:02 UTC 2026</p>
+<p>Fri Dec 18 05:21:56 UTC 2026</p>
 ```
 
-Podを作り直していないのに、ConfigMapの新しい内容が反映されました。
+Podを作り直していないのに、ConfigMapの新しい内容が表示されました。
+
+ただし、これはKubernetesだけの働きによるものではありません。次の2つの働きが組み合わさった結果です。
+
+- **Kubernetesの働き**: ConfigMapの新しい内容を、writerのコンテナの中のファイル（`/config/message`）に反映する
+- **アプリの働き**: writerが、5秒ごとにそのファイルを読み直してHTMLを書き直し、nginxが、リクエストのたびにそのHTMLのファイルを読んで返す
+
+前者の仕組みは、本章の後半で詳しく見ます。後者は、このPodのアプリの作りによるものです。起動したときに一度だけ設定を読むアプリであれば、ファイルが書き換わっても、表示は変わりません。
 
 ### Podの中から見る
 
-最後に、Podの中も少しのぞいてみます。`kubectl exec`の`-c`オプションで、コマンドを実行するコンテナを指定できます。
+最後に、Podの中も少しのぞいてみます。使うのは`kubectl exec`です。`kubectl exec`は、Podのコンテナの中でコマンドを実行するコマンドで、`kubectl exec Pod名 -c コンテナ名 -- コマンド`の形で使います。`--`のあとに、コンテナの中で実行したいコマンドを書きます。webのPodのようにコンテナが2つ以上あるPodでは、`-c`で、どのコンテナの中で実行するかを指定します。
 
-writerのコンテナから、`localhost`にリクエストを送ってみます。
+次のコマンドは、writerのコンテナの中で`wget`を実行し、`http://localhost`にHTTPのリクエストを送ります。`wget`はbusyboxのイメージに入っているコマンドで、`-qO-`は、受け取った内容を画面に表示するオプションです。
 
 ```bash
 kubectl exec web -c writer -- wget -qO- http://localhost
@@ -173,12 +184,12 @@ kubectl exec web -c writer -- wget -qO- http://localhost
 
 ```
 <h1>Hello again</h1>
-<p>Thu Dec 17 00:41:02 UTC 2026</p>
+<p>Fri Dec 18 05:22:41 UTC 2026</p>
 ```
 
 writerのコンテナでは、Webサーバーは動いていません。それでも、`localhost`へのリクエストに、nginxが応答しています。
 
-それぞれのコンテナで、ホスト名も表示してみます。
+次は、nginxとwriterのそれぞれのコンテナの中で`hostname`を実行して、ホスト名を表示してみます。
 
 ```bash
 kubectl exec web -c nginx -- hostname
@@ -197,7 +208,7 @@ web
 ここまでで、次のような振る舞いを観察できました。
 
 1. writerが書いたファイルを、別のコンテナのnginxが配信している
-2. ConfigMapを書き換えると、Podを作り直さなくても表示が変わる
+2. ConfigMapを書き換えると、Podを作り直さなくても表示が変わる（writerがファイルを読み直していることと組み合わさった結果）
 3. writerのコンテナから`localhost`にアクセスすると、別のコンテナのnginxに届く
 4. 2つのコンテナのホスト名が同じ
 
@@ -212,21 +223,50 @@ nginxとwriterは、それぞれ別のイメージから作った別のコンテ
 
 ノードの上では、webのPodは次のような部品でできています。
 
-![ノードの上のPodの構成。Podのcgroupの中に、pauseコンテナと、nginxとwriterの2つのコンテナがある。pauseコンテナはnetwork、IPC、UTSのnamespaceを持ち、2つのコンテナはそこに加わっている。networkのnamespaceにはIPアドレス10.244.1.4のeth0があり、仮想NICのペアでノードとつながっている。ノードのディレクトリに用意されたhtmlボリュームとconfigボリュームが、それぞれのコンテナにマウントされている。kubeletがconfigボリュームの中身をConfigMapと同期している](images/04-pod-anatomy.svg)
+![ノードの上のPodの構成。Podのcgroupの中に、pauseコンテナと、nginxとwriterの2つのコンテナがある。pauseコンテナがnetwork、IPC、UTSのnamespaceを保ち、2つのコンテナはそこに加わっている。networkのnamespaceにはIPアドレス10.244.1.2のeth0があり、仮想NICのペアでノードとつながっている。ノードのディレクトリに用意されたhtmlボリュームとconfigボリュームが、それぞれのコンテナにマウントされている。kubeletがconfigボリュームの中身をConfigMapと同期している](images/04-pod-anatomy.svg)
 
 図の部品と、その実体、それによって実現されている振る舞いをまとめると、次のようになります。
 
 | 部品 | 実体 | 実現している振る舞い |
 |---|---|---|
 | ボリューム | kubeletがノードに用意したディレクトリ | 1. ファイルの共有 |
-| ConfigMapのボリューム | kubeletが中身を同期し続けるディレクトリ | 2. ConfigMapの変更の反映 |
-| サンドボックス（pauseコンテナ） | Linuxのnamespaceを持ち続けるコンテナ | 3. `localhost`での通信、4. 同じホスト名 |
+| ConfigMapのボリューム | kubeletがノードに用意したディレクトリで、kubeletが中身を同期し続ける | 2. ConfigMapの変更の反映 |
+| サンドボックス（pauseコンテナ） | Linuxのnamespaceを保ち続けるコンテナ | 3. `localhost`での通信、4. 同じホスト名 |
 | eth0と仮想NIC | CNIプラグインが作った仮想的なネットワークインターフェース | PodのIPアドレス |
 | cgroup | Linuxカーネルのリソース制限の仕組み | CPUやメモリの制限 |
 
 ここで注目したいのは、ノードの上に「Pod」という名前のプロセスやVMがあるわけではない、ということです。Podの実体は、Linuxカーネルの機能であるnamespaceとcgroup、ノードのディレクトリ、そして仮想的なネットワークインターフェースを組み合わせて作られた、コンテナの入れ物です。
 
-ここからは、これらの部品を1つずつ見ていきます。本章では、ノードの中の様子も確かめます。kindで作ったクラスターでは、ノードはDockerのコンテナとして動いていて、ノードの名前とコンテナの名前が同じです。そのため、`docker exec kind-worker コマンド`の形で、ノードの中でコマンドを実行できます。kind以外の環境では、SSHなどでノードにログインして実行してください。
+ここからは、これらの部品を1つずつ見ていきます。
+
+### ノードの中を調べる準備
+
+本章では、ノードの中の様子も確かめます。ノードの中でコマンドを実行するには、SSHでノードにログインする方法のほかに、`kubectl debug`を使う方法があります。SSHの設定がいらないので、ここでは`kubectl debug`を使います。
+
+`kubectl debug node/ノード名`は、指定したノードに、ノードを調べるためのPodを作り、そのコンテナのシェルにつなぎます。このPodでは、ノードのファイルシステム全体が、コンテナの中の`/host`にマウントされます。webのPodが動いているノード（ここではkind-worker）を指定して、実行してみます。
+
+```bash
+kubectl debug node/kind-worker -it --profile=sysadmin --image=busybox:1.37
+```
+
+```
+Creating debugging pod node-debugger-kind-worker-l5lsz with container debugger on node kind-worker.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+/ #
+```
+
+`--profile=sysadmin`は、ノードを調べるのに必要な強い権限をPodに与える指定です。2行目のメッセージのとおり、このシェルでの操作と出力はコンテナのログに残るので、パスワードなどを入力しないよう注意してください。シェルが表示されたら、`chroot /host`を実行します。`chroot`は、指定したディレクトリをルートディレクトリとみなしてシェルを起動し直すコマンドです。これで、ノードにログインしたのと同じように、ノードのファイルやコマンドを使えるようになります。
+
+```
+/ # chroot /host
+```
+
+本章では、このシェルで実行するコマンドを、先頭に`# ノードで実行`と書いて区別します。そのほかのコマンドは、これまでどおり手元のPCで実行します。このシェルは、別のターミナルで開いたままにしておくと便利です。調べ終わったら、`exit`を2回実行してシェルを抜けます。シェルを抜けても、作られたPodは`Completed`の状態で残るので、削除しておきます。Podの名前は、`kubectl debug`を実行したときのメッセージや、`kubectl get pods`で確かめられます。
+
+```bash
+kubectl delete pod node-debugger-kind-worker-l5lsz
+```
 
 
 ## ボリューム: ファイルを共有できるのはなぜか
@@ -260,7 +300,7 @@ spec:
       name: web-config
 ```
 
-ボリュームは、コンテナではなく、Podに対して作られます。各コンテナは、`volumeMounts`で、Podのボリュームのどれを、自分のファイルシステムのどこにマウントするかを指定します。同じボリュームを、コンテナごとに違う場所にマウントしてもかまいません。webのPodでは、`html`ボリュームを、nginxは`/usr/share/nginx/html`に、writerは`/html`にマウントしています。
+ボリュームは、コンテナではなく、Podに対して作られます。各コンテナは、`volumeMounts`で、Podのボリュームのどれを、自分のファイルシステムのどこにマウントするかを指定します。同じボリュームを、コンテナごとに違う場所にマウントしてもかまいません。webのPodでは、`html`ボリュームを、nginxは自分のコンテナの中の`/usr/share/nginx/html`に、writerは自分のコンテナの中の`/html`にマウントしています。
 
 ### ノードのディレクトリとして用意される
 
@@ -271,11 +311,12 @@ kubectl get pod web -o jsonpath='{.metadata.uid}{"\n"}'
 ```
 
 ```
-4d64509b-c1ea-4199-8cb7-d89a9066c176
+88ffae00-adfb-4ac2-800c-ea7ab60f752d
 ```
 
 ```bash
-docker exec kind-worker ls /var/lib/kubelet/pods/4d64509b-c1ea-4199-8cb7-d89a9066c176/volumes
+# ノードで実行
+ls /var/lib/kubelet/pods/88ffae00-adfb-4ac2-800c-ea7ab60f752d/volumes
 ```
 
 ```
@@ -288,14 +329,17 @@ kubernetes.io~projected
 
 `kubernetes.io~projected`は、web.yamlには書いていないボリュームです。これは、Podの中からkube-apiserverにアクセスするための認証情報（ServiceAccountのトークン）を置くボリュームで、Kubernetesが自動で追加したものです。第3章で、manifestファイルに書いたのはオブジェクトの一部にすぎないことを見ましたが、Podの`spec.volumes`にも、私たちが書いていないボリュームが加わっています。この仕組みは、第10章で扱います。
 
-用意されたディレクトリは、コンテナを作るときに、各コンテナの`mountPath`の場所にマウントされます。nginxとwriterは、ノードの同じディレクトリを、それぞれ自分のファイルシステムの別の場所から見ているわけです。そのため、writerが`/html/index.html`に書いたファイルは、nginxからは`/usr/share/nginx/html/index.html`として見えます。これが、1つ目の振る舞いの種明かしです。
+用意されたディレクトリは、コンテナを作るときに、各コンテナの`mountPath`の場所にマウントされます。nginxとwriterは、ノードの同じディレクトリを、それぞれ自分のファイルシステムの別の場所から見ているわけです。そのため、writerが自分のコンテナの中の`/html/index.html`に書いたファイルは、nginxのコンテナからは`/usr/share/nginx/html/index.html`として見えます。これが、1つ目の振る舞いの種明かしです。
 
 裏を返すと、ボリューム以外のファイルは共有されません。コンテナのファイルシステムは、それぞれのイメージの中身をもとに、コンテナごとに作られます。nginxのコンテナからは、busyboxのイメージに入っているファイルは見えません。
 
 `emptyDir`のボリュームは、Podがノードに作られたときに空の状態で用意され、Podが削除されると一緒に削除されます。コンテナが再起動しても、中のファイルは残ります。
 
 > [!NOTE]
-> ボリュームの準備をしているのは、kubeletの中のボリュームマネージャーという部品です。ボリュームマネージャーは、「ノードのPodが必要としているボリューム」をあるべき状態、「実際にマウントされているボリューム」を実際の状態として、Reconciliationループを回しています。Podがノードに来れば足りないボリュームをマウントし、Podが削除されれば要らなくなったボリュームをアンマウントします。ネットワーク越しのストレージをノードにアタッチしてマウントする流れは、第7章で扱います。
+> ボリュームの準備をしているのは、kubeletの中のボリュームマネージャーという部品です。ボリュームマネージャーは、「ノードのPodが必要としているボリューム」をあるべき状態、「実際にマウントされているボリューム」を実際の状態として、Reconciliationループを回しています。Podがノードに来れば足りないボリュームをマウントし、Podが削除されれば要らなくなったボリュームをアンマウントします。
+
+> [!NOTE]
+> 本章で使った`emptyDir`やConfigMapのボリュームは、ノードのディレクトリを用意するだけで使えます。一方、クラウドのブロックストレージのように、ネットワークの先にあるストレージをボリュームとして使うこともできます。この場合は、ディレクトリを用意する前に、ストレージをノードに接続（アタッチ）する手順が加わります。こうしたボリュームの扱いは、第7章で扱います。
 
 
 ## ConfigMapの同期: 表示が変わったのはなぜか
@@ -304,7 +348,7 @@ kubernetes.io~projected
 
 ### kubeletがファイルを書いている
 
-`config`ボリュームの中身は、ConfigMapの内容です。ConfigMapのキーがファイル名に、値がファイルの中身になります。writerのコンテナの中で、`/config`を見てみます。
+`config`ボリュームの中身は、ConfigMapの内容です。ConfigMapのキーがファイル名に、値がファイルの中身になります。writerのコンテナの中で、`config`ボリュームをマウントした`/config`を見てみます。
 
 ```bash
 kubectl exec web -c writer -- ls -la /config
@@ -312,32 +356,39 @@ kubectl exec web -c writer -- ls -la /config
 
 ```
 total 12
-drwxrwxrwx    3 root     root          4096 Dec 17 00:40 .
-drwxr-xr-x    1 root     root          4096 Dec 17 00:39 ..
-drwxr-xr-x    2 root     root          4096 Dec 17 00:40 ..2026_12_17_00_40_59.2782251275
-lrwxrwxrwx    1 root     root            32 Dec 17 00:40 ..data -> ..2026_12_17_00_40_59.2782251275
-lrwxrwxrwx    1 root     root            14 Dec 17 00:37 message -> ..data/message
+drwxrwxrwx    3 root     root          4096 Dec 18 05:21 .
+drwxr-xr-x    1 root     root          4096 Dec 18 05:20 ..
+drwxr-xr-x    2 root     root          4096 Dec 18 05:21 ..2026_12_18_05_21_53.2307500214
+lrwxrwxrwx    1 root     root            32 Dec 18 05:21 ..data -> ..2026_12_18_05_21_53.2307500214
+lrwxrwxrwx    1 root     root            14 Dec 18 05:19 message -> ..data/message
 ```
 
 `message`というファイルがありますが、これはシンボリックリンクで、`..data`を経由して、時刻のついたディレクトリの中のファイルを指しています。
 
 ConfigMapの内容をファイルにしているのは、kubeletです。kubeletは、kube-apiserverからConfigMapの内容を取得し、ボリュームのディレクトリにファイルとして書き込みます。そして、ConfigMapが更新されると、その内容をファイルにも反映します。
 
-このとき、kubeletは新しい内容を別のディレクトリに書き込んでから、`..data`のリンク先を一度に切り替えます。上の出力で、`message`のリンクはPodを作ったときの時刻（00:37）のままですが、時刻のついたディレクトリと`..data`は、ConfigMapを書き換えたあとの時刻（00:40）になっています。切り替わったのは`..data`のリンク先だけだということがわかります。こうすることで、コンテナからは、古い内容と新しい内容が混ざった中途半端な状態が見えないようになっています。
+このとき、kubeletは新しい内容を別のディレクトリに書き込んでから、`..data`のリンク先を一度に切り替えます。上の出力で、`message`のリンクはPodを作ったときの時刻（05:19）のままですが、時刻のついたディレクトリと`..data`は、ConfigMapを書き換えたあとの時刻（05:21）になっています。切り替わったのは`..data`のリンク先だけだということがわかります。こうすることで、コンテナからは、古い内容と新しい内容が混ざった中途半端な状態が見えないようになっています。
 
 ### kubeletの中のReconciliationループ
 
-ここでは、ConfigMapがあるべき状態、ボリュームの中のファイルが実際の状態です。kubeletは、この2つがずれていることに気づき、ファイルを書き換えて合わせています。kubeletの中でも、小さなReconciliationループが回っているのです。writerは5秒ごとにファイルを読み直しているので、ファイルが書き換わると、次にwriterが書くHTMLに新しい内容が入ります。これが、2つ目の振る舞いの種明かしです。
+ここでは、ConfigMapがあるべき状態、ボリュームの中のファイルが実際の状態です。kubeletは、この2つがずれていることに気づき、ファイルを書き換えて合わせています。kubeletの中でも、小さなReconciliationループが回っているのです。
 
 反映までに時間がかかったのは、kubeletがConfigMapの内容をキャッシュしていて、Podの定期的な同期のタイミングでファイルを更新するためです。どのくらい待つかは、kubeletの設定によって変わります。
 
 Secretも、同じ仕組みでボリュームとしてマウントできます。Secretは、パスワードやトークンのような機密情報を保存するためのオブジェクトです。Secretの中身は、ノードのディスクに残らないよう、メモリ上のファイルシステム（tmpfs）に書き込まれます。
 
-### 反映されない場合
+### アプリが読み直すかどうか
 
-ConfigMapやSecretの内容を使うときは、次の点に注意が必要です。
+Kubernetesがしてくれるのは、ここまでです。つまり、ConfigMapの内容を、コンテナから見えるファイルに反映するところまでです。そのファイルをいつ読むかは、アプリしだいです。
 
-- **ファイルが更新されても、アプリが読み直すとは限らない**: writerのように毎回ファイルを読み直すアプリなら、新しい内容がそのまま反映されます。起動時に一度だけ設定を読むアプリでは、ファイルが変わっても動作は変わりません。
+webのPodで表示が変わったのは、writerが5秒ごとに`/config/message`を読み直し、HTMLを書き直していたからです。さらに、nginxは、リクエストを受けるたびにHTMLのファイルを読んで返しています。このように、ファイルを読み直す作りのアプリであれば、ConfigMapの変更が、Podを作り直さなくても反映されます。一方、起動したときに一度だけ設定を読むアプリでは、ファイルが書き換わっても動作は変わりません。設定を反映するには、アプリに読み直させる仕組みを用意するか、Podを作り直す必要があります。
+
+これで、2つ目の振る舞いの種明かしができました。Kubernetes（kubelet）がファイルを同期し、アプリがそれを読み直す、という2つの働きの組み合わせだったわけです。
+
+### ファイルが更新されない場合
+
+そもそも、ConfigMapの変更がファイルに反映されない使い方もあります。
+
 - **環境変数として渡した内容は更新されない**: ConfigMapやSecretの内容は、`env`や`envFrom`で環境変数として渡すこともできます。環境変数はコンテナを起動するときに決まるので、あとからConfigMapを更新しても反映されません。
 - **`subPath`でマウントしたファイルは更新されない**: ボリュームの一部だけをマウントする`subPath`を使った場合も、更新は反映されません。
 
@@ -348,9 +399,9 @@ ConfigMapやSecretの内容を使うときは、次の点に注意が必要で�
 
 ### Linuxのnamespace
 
-namespaceは、プロセスから見えるリソースを、ほかのプロセスから切り離すLinuxカーネルの機能です。同じnamespaceにいるプロセス同士は同じリソースを見ますが、違うnamespaceにいるプロセスからは、それぞれ別のリソースが見えます。namespaceには、切り離すリソースの種類ごとに、次のようなものがあります。
+namespaceは、プロセスから見えるシステムのリソースを、一定の範囲に区切るLinuxカーネルの機能です。プロセスは、自分が入っているnamespaceの範囲のリソースだけを見て、使うことができます。同じnamespaceに入っているプロセス同士は同じリソースを見ますが、別のnamespaceに入っているプロセスには、それぞれ別のリソースが見えます。namespaceには、区切るリソースの種類ごとに、次のようなものがあります。
 
-| namespace | 切り離すもの |
+| namespace | 区切るもの |
 |---|---|
 | network | ネットワークインターフェース、IPアドレス、ポート、ルーティングテーブル |
 | mount | ファイルシステムのマウントの構成 |
@@ -360,14 +411,14 @@ namespaceは、プロセスから見えるリソースを、ほかのプロセ�
 | user | ユーザーIDとグループID |
 | cgroup | cgroupの階層の見え方 |
 
-コンテナの正体は、namespaceで周りから切り離され、cgroup（後で説明します）でリソースを制限されたプロセスです。たとえば、コンテナの中で`ps`を実行しても、自分のコンテナのプロセスしか見えないのは、PIDのnamespaceが切り離されているからです。
+コンテナの正体は、namespaceで見える範囲を区切られ、cgroup（後で説明します）でリソースを制限されたプロセスです。たとえば、コンテナの中で`ps`を実行しても、自分のコンテナのプロセスしか見えないのは、PIDのnamespaceが切り離されているからです。
 
 > [!NOTE]
 > Linuxのnamespaceと、第3章で紹介したKubernetesのNamespaceは、名前が同じですがまったく別のものです。KubernetesのNamespaceは、オブジェクトを分けて管理するための区切りで、Linuxカーネルとは関係ありません。本章では、Linuxのものを小文字で「namespace」と書いて区別します。
 
 ### 共有されるnamespaceと、されないnamespace
 
-Podのコンテナが、どのnamespaceを共有しているのかを確かめてみます。プロセスが属しているnamespaceは、`/proc/プロセスID/ns`の下に、namespaceの種類ごとのリンクとして表れます。リンク先の`[]`の中の数字が同じなら、同じnamespaceです。nginxとwriterのそれぞれのコンテナで、`ls`を実行してみます（`/proc/self`は、`ls`自身のプロセスを指します）。
+Podのコンテナが、どのnamespaceを共有しているのかを確かめてみます。Linuxでは、プロセスが入っているnamespaceを、`/proc/プロセスID/ns`というディレクトリで確かめられます。このディレクトリには、namespaceの種類ごとのリンクがあり、リンク先の`[]`の中の数字が同じなら、同じnamespaceです。nginxとwriterのそれぞれのコンテナの中で、`ls`を実行して、`/proc/self/ns`を表示してみます。`/proc/self`は、`ls`自身のプロセスを指すので、コンテナの中のプロセスが入っているnamespaceがわかります。
 
 ```bash
 kubectl exec web -c nginx -- ls -l /proc/self/ns
@@ -375,16 +426,16 @@ kubectl exec web -c nginx -- ls -l /proc/self/ns
 
 ```
 total 0
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 cgroup -> cgroup:[4026532989]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 ipc -> ipc:[4026532982]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 mnt -> mnt:[4026532987]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 net -> net:[4026532918]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 pid -> pid:[4026532988]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 pid_for_children -> pid:[4026532988]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 time -> time:[4026531834]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 time_for_children -> time:[4026531834]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 user -> user:[4026532458]
-lrwxrwxrwx 1 root root 0 Dec 17 00:41 uts -> uts:[4026532981]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 cgroup -> cgroup:[4026532989]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 ipc -> ipc:[4026532985]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 mnt -> mnt:[4026532987]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 net -> net:[4026532921]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 pid -> pid:[4026532988]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 pid_for_children -> pid:[4026532988]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 time -> time:[4026531834]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 time_for_children -> time:[4026531834]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 user -> user:[4026532458]
+lrwxrwxrwx 1 root root 0 Dec 18 05:22 uts -> uts:[4026532984]
 ```
 
 ```bash
@@ -393,16 +444,16 @@ kubectl exec web -c writer -- ls -l /proc/self/ns
 
 ```
 total 0
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 cgroup -> cgroup:[4026532992]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 ipc -> ipc:[4026532982]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 mnt -> mnt:[4026532990]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 net -> net:[4026532918]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 pid -> pid:[4026532991]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 pid_for_children -> pid:[4026532991]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 time -> time:[4026531834]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 time_for_children -> time:[4026531834]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 user -> user:[4026532458]
-lrwxrwxrwx    1 root     root             0 Dec 17 00:41 uts -> uts:[4026532981]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 cgroup -> cgroup:[4026532992]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 ipc -> ipc:[4026532985]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 mnt -> mnt:[4026532990]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 net -> net:[4026532921]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 pid -> pid:[4026532991]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 pid_for_children -> pid:[4026532991]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 time -> time:[4026531834]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 time_for_children -> time:[4026531834]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 user -> user:[4026532458]
+lrwxrwxrwx    1 root     root             0 Dec 18 05:22 uts -> uts:[4026532984]
 ```
 
 network（`net`）、IPC、UTSは同じ数字で、mount（`mnt`）、PID、cgroupは違う数字になっています（`pid_for_children`と`time_for_children`は、そのプロセスがこれから作る子プロセスが入るnamespaceです）。userとtimeも同じ数字ですが、これはPodのためのnamespaceではなく、ノードのnamespaceをそのまま使っているためです。Podのコンテナに関係するものをまとめると、次のようになります。
@@ -424,54 +475,60 @@ PIDのnamespaceは、Podの`spec.shareProcessNamespace`を`true`にすると、P
 
 ### pauseコンテナ
 
-では、Podのコンテナが共有しているnamespaceは、誰が持っているのでしょうか。
+では、nginxとwriterが入っている共有のnamespaceは、いつ、どのように作られたのでしょうか。
 
-Podのコンテナが共有する環境を、サンドボックスと呼びます。Linuxで一般的に使われるcontainerdやCRI-Oといったコンテナ・ランタイムは、サンドボックスを作るとき、pauseコンテナという小さなコンテナを起動します。pauseコンテナは、起動すると何もせずに眠り続けるだけのプログラムです。ただし、自分用のnetwork、IPC、UTSのnamespaceを持っています。そのあと作られるPodのコンテナは、自分用のnamespaceを作る代わりに、pauseコンテナのnamespaceに加わります。
+namespaceは、プロセスを起動するときに一緒に作られ、そこに入っているプロセスがいる間だけ存在します。また、あとから起動するプロセスを、すでにあるnamespaceに入れることもできます。
 
-pauseコンテナは、`kubectl`からは見えません。ノードの中で`crictl`というツールを使うと、その存在を確かめられます。`crictl`は、コンテナ・ランタイムを直接操作するためのCLIツールで、kindのノードにはあらかじめ入っています。まず、サンドボックスの一覧を表示します。
+Podのコンテナが共有する環境を、サンドボックスと呼びます。Linuxで一般的に使われるcontainerdやCRI-Oといったコンテナ・ランタイムは、サンドボックスを作るとき、pauseコンテナという小さなコンテナを起動します。pauseコンテナは、起動すると何もせずに眠り続けるだけのプログラムです。このpauseコンテナを起動するときに、Podのためのnetwork、IPC、UTSのnamespaceが作られます。そのあと作られるPodのコンテナは、自分用のnamespaceを作る代わりに、pauseコンテナが入っているnamespaceに加わります。
+
+pauseコンテナは、`kubectl`からは見えません。ノードの中で`crictl`というツールを使うと、その存在を確かめられます。`crictl`は、コンテナ・ランタイムを直接操作するためのCLIツールで、多くの環境のノードにあらかじめ入っています。まず、サンドボックスの一覧を表示します。
 
 ```bash
-docker exec kind-worker crictl pods --name web
+# ノードで実行
+crictl pods --name web
 ```
 
 ```
 POD ID              CREATED             STATE               NAME                NAMESPACE           ATTEMPT             RUNTIME
-e6fdae2cc6b48       3 minutes ago       Ready               web                 default             0                   (default)
+f5702deb0c286       3 minutes ago       Ready               web                 default             0                   (default)
 ```
 
 次に、このサンドボックスで動いているコンテナの一覧です。
 
 ```bash
-docker exec kind-worker crictl ps --pod e6fdae2cc6b48
+# ノードで実行
+crictl ps --pod f5702deb0c286
 ```
 
 ```
-CONTAINER           IMAGE               CREATED              STATE               NAME                ATTEMPT             POD ID              POD                 NAMESPACE
-fc762d184d0cc       6829467b9c16a       About a minute ago   Running             writer              0                   e6fdae2cc6b48       web                 default
-f2bbec5b6e4c6       1e5f3c5b981a9       About a minute ago   Running             nginx               0                   e6fdae2cc6b48       web                 default
+CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT             POD ID              POD                 NAMESPACE
+1f3dd0c6b4927       6829467b9c16a       2 minutes ago       Running             writer              0                   f5702deb0c286       web                 default
+b0ca353990795       1e5f3c5b981a9       2 minutes ago       Running             nginx               0                   f5702deb0c286       web                 default
 ```
 
 コンテナの一覧には、nginxとwriterしか表示されません。pauseコンテナは、コンテナではなく、サンドボックスそのものとして扱われているためです。ノードのプロセスを見ると、pauseのプロセスが動いていることがわかります。
 
 ```bash
-docker exec kind-worker pgrep -a pause
+# ノードで実行
+pgrep -a pause
 ```
 
 ```
-371 /pause
-378 /pause
-1967 /pause
+372 /pause
+379 /pause
+739 /pause
+1321 /pause
 ```
 
-kind-workerでは、webのPodのほかに、kube-proxyと、kindのCNIプラグインであるkindnetのPodが動いています。ノードで動いているPodの数だけ、pauseのプロセスがあり、このうちの1つが、webのPodのものです。
+このノードでは、webのPodのほかに、kube-proxyのPod、CNIプラグインのPod、そしてノードを調べるために作ったPodが動いています。ノードで動いているPodの数だけ、pauseのプロセスがあり、このうちの1つが、webのPodのものです。
 
 ### なぜpauseコンテナが必要なのか
 
-namespaceを持つためだけに、何もしないコンテナを動かすのは、回りくどく感じるかもしれません。最初のアプリのコンテナにnamespaceを持たせ、残りのコンテナをそこに加えればよさそうにも思えます。
+namespaceを保つためだけに、何もしないコンテナを動かすのは、回りくどく感じるかもしれません。最初のアプリのコンテナと一緒にnamespaceを作り、残りのコンテナをそこに加えればよさそうにも思えます。
 
-pauseコンテナが必要なのは、Podの中のコンテナは、止まったり再起動したりすることがあるからです。namespaceを持っているコンテナが止まると、そのnamespaceを共有するほかのコンテナまで影響を受けてしまいます。何もせず眠り続けるだけのpauseコンテナであれば、止まることはまずありません。
+pauseコンテナが必要なのは、Podの中のコンテナは、止まったり再起動したりすることがあるからです。アプリのコンテナと一緒にnamespaceを作ると、namespaceの寿命が、そのコンテナに左右されてしまいます。たとえば、Podのコンテナがすべて止まると、namespaceも消えてしまいます。作り直したnamespaceには、新しいIPアドレスが割り当てられることになります。何もせず眠り続けるだけのpauseコンテナであれば、止まることはまずありません。
 
-pauseコンテナがnamespaceを持ち続けるおかげで、アプリのコンテナが異常終了して再起動しても、PodのIPアドレスは変わりません。namespaceの持ち主と、アプリを動かすコンテナを分けることで、Podという入れ物を、中のコンテナの都合から切り離しているのです。
+pauseコンテナがnamespaceを保ち続けるおかげで、アプリのコンテナが異常終了して再起動しても、PodのIPアドレスは変わりません。namespaceを保つ役目と、アプリを動かす役目を別のコンテナに分けることで、Podという入れ物を、中のコンテナの都合から切り離しているのです。
 
 `shareProcessNamespace`でPIDのnamespaceを共有した場合は、pauseコンテナがPIDの1番になります。そして、親を失ったプロセスを引き取って後始末をする、Linuxの1番のプロセスとしての役目も担います。
 
@@ -492,31 +549,32 @@ kubectl exec web -c writer -- ip addr show eth0
 ```
 
 ```
-2: eth0@if5: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue qlen 1000
-    link/ether 1e:9e:39:6e:c7:f2 brd ff:ff:ff:ff:ff:ff
-    inet 10.244.1.4/24 brd 10.244.1.255 scope global eth0
+2: eth0@if3: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue qlen 1000
+    link/ether 16:68:0b:42:01:f6 brd ff:ff:ff:ff:ff:ff
+    inet 10.244.1.2/24 brd 10.244.1.255 scope global eth0
        valid_lft forever preferred_lft forever
-    inet6 fe80::1c9e:39ff:fe6e:c7f2/64 scope link 
+    inet6 fe80::1468:bff:fe42:1f6/64 scope link 
        valid_lft forever preferred_lft forever
 ```
 
-`kubectl get pod -o wide`で見たのと同じ`10.244.1.4`が割り当てられています。nginxのコンテナで同じコマンドを実行しても、同じ`eth0`が見えます。2つのコンテナは、pauseコンテナの持つ1つのnetworkのnamespaceを共有しているからです。
+`kubectl get pod -o wide`で見たのと同じ`10.244.1.2`が割り当てられています。nginxのコンテナで同じコマンドを実行しても、同じ`eth0`が見えます。2つのコンテナは、pauseコンテナが保っている1つのnetworkのnamespaceを共有しているからです。
 
 ノード側には、Podの`eth0`と対になる仮想的なネットワークインターフェースがあります。
 
 ```bash
-docker exec kind-worker ip -br link
+# ノードで実行
+ip -br link
 ```
 
 ```
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
-eth0@if7         UP             b2:7f:3c:03:db:f1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-veth35ebb964@if2 UP             c2:df:48:7e:c5:7b <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth0@if7         UP             3e:6d:08:f5:18:ea <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth13a087e8@if2 UP             1a:b1:57:76:bf:53 <BROADCAST,MULTICAST,UP,LOWER_UP> 
 ```
 
 `veth`で始まるものが、webのPodとつながる仮想的なネットワークインターフェースです。`eth0`は、ノード自身のネットワークインターフェースです。
 
-kind-workerでは3つのPodが動いていますが、`veth`は1つしかありません。kube-proxyとkindnetのPodは、`spec.hostNetwork`を`true`にして、ノードのnetworkのnamespaceをそのまま使っているためです。ノードのネットワークを設定するのが仕事なので、Pod専用のネットワークを持たないのです。こうしたPodでも、サンドボックス（pauseコンテナ）は作られます。
+このノードでは4つのPodが動いていますが、`veth`は1つしかありません。kube-proxyのPodや、このクラスターのCNIプラグインのPodは、`spec.hostNetwork`を`true`にして、ノードのnetworkのnamespaceをそのまま使っているためです。ノードのネットワークを設定するのが仕事なので、Pod専用のネットワークを持たないのです。ノードを調べるために作ったPodも、同じようにノードのnetworkのnamespaceを使っています。こうしたPodでも、サンドボックス（pauseコンテナ）は作られます。
 
 ### CNIプラグインによるネットワークの準備
 
@@ -547,54 +605,11 @@ kubectl get node kind-worker -o jsonpath='{.spec.podCIDR}{"\n"}'
 
 最後の部品は、ブラウザからは見えなかった、CPUやメモリの制限を実現しているcgroupです。
 
-### cgroupとは
-
 cgroup（control group）は、プロセスをグループにまとめ、グループごとにCPUやメモリなどのリソースの使用量を制限したり、計測したりするLinuxカーネルの機能です。cgroupは木構造になっていて、親のcgroupの制限は、その下にある子のcgroupすべてにかかります。
 
-cgroupは、ファイルシステムとして見えます。cgroup v2の環境では、`/sys/fs/cgroup`の下のディレクトリ1つが、cgroup 1つに対応します。ディレクトリの中にある`memory.max`や`cpu.max`といったファイルに値を書き込むと、そのcgroupに属するプロセスのリソースが制限されます。
+kubeletは、Podごとにcgroupを作ります。その下に、pauseコンテナを含むコンテナごとのcgroupが作られます。そして、manifestファイルの`resources`に書いた`limits`は、コンテナのcgroupの設定になります。
 
-### Podのcgroupの階層
-
-kubeletは、ノードのcgroupの中に、Podのための階層を作ります。webのPodのcgroupを、ノードの中で探してみます。Podのcgroupの名前には、Podの`metadata.uid`が含まれています。ただし、systemdの命名規則に合わせて、`-`は`_`に置き換えられています。
-
-```bash
-docker exec kind-worker sh -c 'find /sys/fs/cgroup -type d -name "*pod4d64509b_c1ea_4199_8cb7_d89a9066c176*"'
-```
-
-```
-/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod4d64509b_c1ea_4199_8cb7_d89a9066c176.slice
-```
-
-この周りの階層を整理すると、次のようになります（名前の一部を省略しています）。
-
-```
-/sys/fs/cgroup/kubelet.slice/
-└── kubelet-kubepods.slice/                                  … すべてのPod
-    ├── kubelet-kubepods-burstable.slice/                    … QoSクラスがBurstableのPod
-    │   └── kubelet-kubepods-burstable-pod4d64509b_….slice/  … webのPod
-    │       ├── cri-containerd-e6fdae2cc6b4….scope/          … pauseコンテナ
-    │       ├── cri-containerd-f2bbec5b6e4c….scope/          … nginxコンテナ
-    │       └── cri-containerd-fc762d184d0c….scope/          … writerコンテナ
-    └── kubelet-kubepods-besteffort.slice/                   … QoSクラスがBestEffortのPod
-```
-
-QoSクラスがGuaranteedのPodがあれば、そのcgroupは`kubelet-kubepods.slice`の直下に作られます。上の階層の名前は、kubeletの設定や環境によって異なります。kind以外の多くの環境では、`/sys/fs/cgroup/kubepods.slice`から始まります。
-
-Podのcgroupの下には、コンテナごとのcgroupが並んでいます。`cri-containerd-`のあとの値は、コンテナのIDです。nginxとwriterのものに加えて、`crictl pods`で表示されたサンドボックスのID（`e6fdae2cc6b48`）で始まるものがあり、これがpauseコンテナのcgroupです。Podのcgroupはkubeletが作り、コンテナのcgroupはコンテナ・ランタイムがコンテナを作るときに作ります。
-
-QoSクラスは、Podの`resources`の書き方によってKubernetesが決める分類です。webのPodは、requestsとlimitsが異なる値なので、Burstableに分類されています。QoSクラスは、ノードのメモリが足りなくなったときに、どのPodから止めるかの判断にも使われます。QoSクラスについては第6章で詳しく扱います。
-
-### requestsとlimitsの実体
-
-manifestファイルの`resources`に書いた値は、最終的にcgroupの設定になります。cgroup v2では、主に次のように対応します。
-
-| manifestファイルの項目 | cgroupのファイル | 意味 |
-|---|---|---|
-| `limits.memory` | `memory.max` | 使えるメモリの上限。超えるとコンテナのプロセスが強制終了される（OOM Kill） |
-| `limits.cpu` | `cpu.max` | 一定の期間に使えるCPU時間の上限。超えると、次の期間まで待たされる |
-| `requests.cpu` | `cpu.weight` | CPUが混み合ったときの配分の重み |
-
-確かめてみます。cgroup v2の環境では、コンテナの中から見た`/sys/fs/cgroup`は、そのコンテナ自身のcgroupになっています。nginxコンテナの中で、`memory.max`と`cpu.max`を表示してみます。
+確かめてみます。cgroupは、`/sys/fs/cgroup`の下のファイルとして見えます。cgroup v2の環境では、コンテナの中から見た`/sys/fs/cgroup`は、そのコンテナ自身のcgroupです。nginxのコンテナの中で、メモリの上限を表す`memory.max`と、CPUの上限を表す`cpu.max`を表示してみます。
 
 ```bash
 kubectl exec web -c nginx -- cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max
@@ -605,22 +620,11 @@ kubectl exec web -c nginx -- cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.ma
 20000 100000
 ```
 
-`memory.max`の134217728バイトは、`limits.memory`に書いた128Miです。`cpu.max`の`20000 100000`は、100000マイクロ秒（0.1秒）ごとに20000マイクロ秒までCPUを使える、という意味です。CPU 1つの20%で、`limits.cpu`に書いた`200m`（0.2 CPU）にあたります。
+`memory.max`の134217728バイトは、`limits.memory`に書いた128Miです。nginxのプロセスがこれを超えてメモリを使おうとすると、強制終了されます。`cpu.max`の`20000 100000`は、100000マイクロ秒（0.1秒）ごとに20000マイクロ秒までCPUを使える、という意味です。CPU 1つの20%で、`limits.cpu`に書いた`200m`（0.2 CPU）にあたります。
 
-Podのcgroupにも、制限が設定されています。ノードの中で、先ほど見つけたPodのcgroupのファイルを表示してみます。
+Podのcgroupには、Podのコンテナのlimitsの合計が設定されます。コンテナごとの制限に加えて、Pod全体にも枠がはめられているわけです。
 
-```bash
-docker exec kind-worker sh -c 'cd /sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod4d64509b_c1ea_4199_8cb7_d89a9066c176.slice && cat memory.max cpu.max'
-```
-
-```
-167772160
-25000 100000
-```
-
-167772160バイトは160Miで、nginxの128Miとwriterの32Miを足した値です。`cpu.max`の25000も、nginxの200mとwriterの50mを足した250mにあたります。Podのすべてのコンテナにlimitsが書かれている場合、Podのcgroupには、その合計が設定されます。コンテナごとの制限に加えて、Pod全体にも枠がはめられているわけです。
-
-kube-schedulerは、Podの`requests`を見て、そのPodが収まるノードを選びます。そして、ノードの上でその値を実際の制限に変えているのが、cgroupです。requestsとlimitsの使い分けや、メモリが足りなくなったときの振る舞いは、第6章で扱います。
+もう一方の`requests`は、kube-schedulerがPodを動かすノードを選ぶときに使われます。これは第6章で扱います。また、Podの`resources`の書き方による分類（QoSクラス）や、制限を超えたときの振る舞いなど、リソース制限の詳しい仕組みは、1つのクラスターを複数のチームやアプリで分け合うときに重要になる話題です。第11章のマルチテナンシーの中で、改めて詳しく扱います。
 
 
 ## Podの性質: 1つのホストのように振る舞う
@@ -644,7 +648,7 @@ Podのコンテナは、1つのnetworkのnamespaceを共有しているので、
 
 ボリュームはPodに対して作られ、Podのどのコンテナからもマウントできます。1台のサーバーのディスクを、その上のプロセスが共有しているのと似ています。
 
-ただし、1台のサーバーとは違う点もあります。mountのnamespaceはコンテナごとに分かれているので、ボリューム以外のファイルシステムは、コンテナごとに別です。コンテナの間でファイルを受け渡したいときは、ボリュームを使います。また、ボリューム以外の場所に書いたファイルは、コンテナが再起動すると失われます。
+ただし、1台のサーバーとは違う点もあります。mountのnamespaceはコンテナごとに分かれているので、ボリューム以外のファイルシステムは、コンテナごとに別です。コンテナの間でファイルを受け渡したいときは、ボリュームを使います。また、ボリューム以外の場所に書いたファイルは、コンテナが再起動すると失われます。再起動したコンテナのファイルシステムは、イメージの中身から新しく用意し直されるためです。
 
 ### Podはライフサイクルの単位
 
@@ -655,7 +659,7 @@ Podは、作成と削除の単位でもあります。
 - Podを作り直すと、新しいPodには新しいIPアドレスが割り当てられる
 - ReplicaSetがPodを増やすときは、Podが丸ごと増える。Podの中の一部のコンテナだけを増やすことはできない
 
-一方、Podの中でコンテナが再起動しても、Podそのものは変わりません。pauseコンテナがnamespaceを持ち続けるので、IPアドレスは変わらず、`emptyDir`のボリュームの中身も残ります。
+一方、Podの中でコンテナが再起動しても、Podそのものは変わりません。pauseコンテナがnamespaceを保ち続けるので、IPアドレスは変わらず、`emptyDir`のボリュームの中身も残ります。
 
 この性質から、ライフサイクルの異なるワークロードを、1つのPodに入れてはいけないことがわかります。たとえば、Webアプリとデータベースを1つのPodに入れたとします。Webアプリへのリクエストが増えたのでPodを3つに増やすと、データベースも3つに増えてしまいます。Webアプリのイメージを更新するためにPodを作り直すと、データベースも作り直されます。Webアプリとデータベースは、増やすタイミングも、更新するタイミングも違います。このような場合は、別々のPod（を管理するDeploymentなど）に分け、ネットワーク越しに通信させます。
 
@@ -727,11 +731,11 @@ kubectl get pod web -o jsonpath='{range .status.containerStatuses[*]}{.name}{"\t
 ```
 
 ```
-nginx	containerd://f2bbec5b6e4c6e6e2562d3fc57a306b7b35b40ef77dee65257c1d89b0b30050c
-writer	containerd://fc762d184d0cc1e47aa870bfd68da0d90afdd4d6d2eec2e39069f7f19e0264e6
+nginx	containerd://b0ca35399079558edb52ba239426f42fb132f6c9fc05aa1d9af34d90ce40f6fb
+writer	containerd://1f3dd0c6b4927deb0e1753a5c15d5e74f3675f7b978a4753d47d08db6fd10a2e
 ```
 
-`containerd://`のあとの値は、`crictl ps`で表示されたコンテナのIDや、cgroupの名前に含まれていたIDと一致します。Podの`status`は、kubeletがコンテナ・ランタイムに問い合わせた結果を書き留めたものだということが、ここからもわかります。
+`containerd://`のあとの値は、`crictl ps`で表示されたコンテナのIDと一致します。Podの`status`は、kubeletがコンテナ・ランタイムに問い合わせた結果を書き留めたものだということが、ここからもわかります。
 
 ### イベントで確かめる
 
@@ -746,15 +750,15 @@ kubectl describe pod web
 Events:
   Type    Reason     Age    From               Message
   ----    ------     ----   ----               -------
-  Normal  Scheduled  3m56s  default-scheduler  Successfully assigned default/web to kind-worker
-  Normal  Pulling    3m56s  kubelet            spec.containers{nginx}: Pulling image "nginx:1.27"
-  Normal  Pulled     117s   kubelet            spec.containers{nginx}: Successfully pulled image "nginx:1.27" in 1m59.23s (1m59.23s including waiting). Image size: 72406859 bytes.
-  Normal  Created    117s   kubelet            spec.containers{nginx}: Container created
-  Normal  Started    117s   kubelet            spec.containers{nginx}: Container started
-  Normal  Pulling    117s   kubelet            spec.containers{writer}: Pulling image "busybox:1.37"
-  Normal  Pulled     85s    kubelet            spec.containers{writer}: Successfully pulled image "busybox:1.37" in 31.554s (31.554s including waiting). Image size: 2221436 bytes.
-  Normal  Created    85s    kubelet            spec.containers{writer}: Container created
-  Normal  Started    84s    kubelet            spec.containers{writer}: Container started
+  Normal  Scheduled  3m14s  default-scheduler  Successfully assigned default/web to kind-worker
+  Normal  Pulling    3m14s  kubelet            spec.containers{nginx}: Pulling image "nginx:1.27"
+  Normal  Pulled     2m27s  kubelet            spec.containers{nginx}: Successfully pulled image "nginx:1.27" in 46.557s (46.557s including waiting). Image size: 72406859 bytes.
+  Normal  Created    2m27s  kubelet            spec.containers{nginx}: Container created
+  Normal  Started    2m27s  kubelet            spec.containers{nginx}: Container started
+  Normal  Pulling    2m27s  kubelet            spec.containers{writer}: Pulling image "busybox:1.37"
+  Normal  Pulled     2m15s  kubelet            spec.containers{writer}: Successfully pulled image "busybox:1.37" in 11.771s (11.771s including waiting). Image size: 2221436 bytes.
+  Normal  Created    2m15s  kubelet            spec.containers{writer}: Container created
+  Normal  Started    2m14s  kubelet            spec.containers{writer}: Container started
 ```
 
 kube-scheduler（default-scheduler）がノードを割り当てたあと、kubeletが、nginx、writerの順に、イメージの取得（Pulling、Pulled）、コンテナの作成（Created）、起動（Started）を進めたことがわかります。Messageの先頭の`spec.containers{nginx}`は、どのコンテナについてのイベントかを表しています。nginxのコンテナが起動してから、writerのイメージの取得が始まっていることから、手順の5で、コンテナを1つずつ作成して起動していることが読み取れます。
@@ -970,8 +974,8 @@ Virtual Kubeletは、本書の見方がよく当てはまる例です。kubelet�
 
 - ノードの上に「Pod」という名前のプロセスやVMがあるわけではありません。Podの実体は、namespace、cgroup、ノードのディレクトリ、仮想的なネットワークインターフェースを組み合わせた、コンテナの入れ物です。
 - ボリュームはPodに対して作られ、ノードのディレクトリとして用意されたものが、各コンテナにマウントされます。ConfigMapとSecretのボリュームの中身は、kubeletが同期し続けます。
-- Podのコンテナは、pauseコンテナが持つnetwork、IPC、UTSのnamespaceを共有します。そのため、同じIPアドレスとホスト名を持ち、`localhost`で通信できます。PodのIPアドレスは、コンテナ・ランタイムから呼び出されたCNIプラグインが割り当てます。
-- manifestファイルの`resources`に書いた値は、cgroupの設定になります。
+- Podのコンテナは、pauseコンテナが保っているnetwork、IPC、UTSのnamespaceを共有します。そのため、同じIPアドレスとホスト名を持ち、`localhost`で通信できます。PodのIPアドレスは、コンテナ・ランタイムから呼び出されたCNIプラグインが割り当てます。
+- manifestファイルの`resources`に書いた`limits`は、コンテナとPodのcgroupの設定になります。
 - Podは1つのホストのように振る舞います。IPアドレスは1つで、ボリュームはコンテナで共有し、作成と削除の単位になります。ライフサイクルの異なるワークロードは、別のPodに分けます。
 - kubeletは、自分のノードに割り当てられたPodをあるべき状態として、受け入れの判断、cgroup、ボリューム、サンドボックス、コンテナの順に組み立てます。サンドボックスとコンテナは、CRIを通じてコンテナ・ランタイムに依頼します。
 - CRIの先では、containerdなどの高レベルランタイムと、runcなどのOCIランタイムが役割を分担しています。RuntimeClassを使うと、Podごとにランタイムを選べます。
