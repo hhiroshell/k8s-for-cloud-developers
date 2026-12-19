@@ -112,7 +112,7 @@
   <!-- 組み立ての順番 -->
   <rect x="590" y="184" width="180" height="236" rx="8" fill="#ffffff" stroke="#9fb2bf" stroke-width="1.2"/>
   <text x="604" y="206" class="sm b">組み立ての順番</text>
-  <g fill="#1f6f8b">
+  <g fill="#ffffff" stroke="#1f6f8b" stroke-width="1.8">
     <circle cx="614" cy="228" r="10"/>
     <circle cx="614" cy="258" r="10"/>
     <circle cx="614" cy="288" r="10"/>
@@ -120,7 +120,7 @@
     <circle cx="614" cy="348" r="10"/>
     <circle cx="614" cy="378" r="10"/>
   </g>
-  <g class="sm b w" text-anchor="middle">
+  <g class="sm b blue" text-anchor="middle">
     <text x="614" y="232">1</text>
     <text x="614" y="262">2</text>
     <text x="614" y="292">3</text>
@@ -139,7 +139,7 @@
   <text x="604" y="408" class="sm muted">4と5はCRIで依頼</text>
 
   <!-- 図の上の番号 -->
-  <g fill="#1f6f8b" stroke="#ffffff" stroke-width="2">
+  <g fill="#ffffff" stroke="#1f6f8b" stroke-width="1.8">
     <circle cx="614" cy="438" r="11"/>
     <circle cx="746" cy="438" r="11"/>
     <circle cx="540" cy="46" r="11"/>
@@ -148,7 +148,7 @@
     <circle cx="350" cy="128" r="11"/>
     <circle cx="532" cy="128" r="11"/>
   </g>
-  <g class="sm b w" text-anchor="middle">
+  <g class="sm b blue" text-anchor="middle">
     <text x="614" y="442">1</text>
     <text x="746" y="442">6</text>
     <text x="540" y="50">2</text>
