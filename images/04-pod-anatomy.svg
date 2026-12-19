@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 560" width="800" height="560">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .blue { fill: #1f6f8b; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <symbol id="cube-gray" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#c3ccd3"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#8a9aa6"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#6d7c87"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="560" rx="8" fill="#ffffff"/>
+
+  <!-- ノード -->
+  <rect x="20" y="14" width="760" height="532" rx="10" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
+  <text x="32" y="32" class="sm b muted">ノード（kind-worker）</text>
+
+  <!-- Podのcgroup -->
+  <rect x="40" y="46" width="520" height="320" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="52" y="66" class="md b">Pod web</text>
+  <text x="122" y="66" class="sm muted">（Podのcgroupの範囲）</text>
+
+  <!-- 共有するnamespace -->
+  <rect x="56" y="78" width="488" height="212" rx="8" fill="#eef6fa" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="68" y="98" class="sm b blue">共有するnamespace（network・IPC・UTS）</text>
+
+  <!-- eth0 -->
+  <rect x="404" y="86" width="128" height="28" rx="6" fill="#ffffff" stroke="#1f6f8b" stroke-width="1.2"/>
+  <text x="468" y="105" class="sm mono" text-anchor="middle">eth0 10.244.1.2</text>
+
+  <!-- コンテナ -->
+  <g stroke-width="1.2">
+    <rect x="72" y="128" width="112" height="100" rx="8" fill="#e9edf0" stroke="#8a9aa6" stroke-dasharray="5 4"/>
+    <rect x="200" y="128" width="150" height="100" rx="8" fill="#dde6ec" stroke="#8a9aa6"/>
+    <rect x="394" y="128" width="138" height="100" rx="8" fill="#dde6ec" stroke="#8a9aa6"/>
+  </g>
+  <use xlink:href="#cube-gray" href="#cube-gray" x="82" y="140" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="210" y="140" width="26" height="26"/>
+  <use xlink:href="#cube" href="#cube" x="404" y="140" width="26" height="26"/>
+  <g class="md b">
+    <text x="116" y="159">pause</text>
+    <text x="244" y="159">nginx</text>
+    <text x="438" y="159">writer</text>
+  </g>
+  <g class="sm muted">
+    <text x="84" y="190">namespaceを</text>
+    <text x="84" y="208">保ち続ける</text>
+    <text x="212" y="190">mount・PIDの</text>
+    <text x="212" y="208">namespaceは個別</text>
+    <text x="406" y="190">mount・PIDの</text>
+    <text x="406" y="208">namespaceは個別</text>
+  </g>
+
+  <!-- localhost -->
+  <path d="M330,230 V246 H414 V230" fill="none" stroke="#4a5a66" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="372" y="266" class="sm" text-anchor="middle">localhostで通信</text>
+
+  <!-- cgroupの説明 -->
+  <text x="60" y="320" class="sm muted">cgroup: コンテナごとに</text>
+  <text x="60" y="338" class="sm muted">limitsを設定</text>
+
+  <!-- 仮想NIC -->
+  <rect x="600" y="78" width="160" height="46" rx="8" fill="#ffffff" stroke="#8a9aa6" stroke-width="1.2"/>
+  <text x="680" y="98" class="sm mono" text-anchor="middle">veth…</text>
+  <text x="680" y="115" class="sm muted" text-anchor="middle">（ノード側）</text>
+  <line x1="532" y1="100" x2="600" y2="100" stroke="#4a5a66" stroke-width="2"/>
+  <text x="680" y="144" class="sm muted" text-anchor="middle">Podのeth0と対になる</text>
+  <text x="680" y="160" class="sm muted" text-anchor="middle">仮想NIC</text>
+
+  <!-- ボリューム -->
+  <rect x="40" y="396" width="520" height="134" rx="10" fill="#f6f8fa" stroke="#9fb2bf" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="52" y="516" class="sm mono muted">/var/lib/kubelet/pods/&lt;UID&gt;/volumes/</text>
+  <g fill="#ffffff" stroke="#1f6f8b" stroke-width="1.2">
+    <rect x="200" y="432" width="250" height="60" rx="6"/>
+    <rect x="466" y="432" width="84" height="60" rx="6"/>
+  </g>
+  <text x="214" y="456" class="md b">html</text>
+  <text x="214" y="478" class="sm muted">emptyDir（nginxとwriterで共有）</text>
+  <text x="476" y="456" class="md b">config</text>
+  <text x="476" y="478" class="sm muted">ConfigMap</text>
+
+  <!-- マウント -->
+  <g stroke="#4a5a66" stroke-width="1.5" stroke-dasharray="4 3">
+    <line x1="250" y1="230" x2="250" y2="430"/>
+    <line x1="430" y1="230" x2="430" y2="430"/>
+    <line x1="510" y1="230" x2="510" y2="430"/>
+  </g>
+  <text x="256" y="386" class="sm muted">マウント</text>
+
+  <!-- kubelet -->
+  <rect x="600" y="438" width="160" height="46" rx="8" fill="#fdf1e3" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="680" y="466" class="md b" text-anchor="middle">kubelet</text>
+  <line x1="598" y1="461" x2="554" y2="461" stroke="#4a5a66" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="680" y="506" class="sm muted" text-anchor="middle">ConfigMapの中身を同期</text>
+</svg>
