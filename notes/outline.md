@@ -93,9 +93,9 @@
 - initコンテナとネイティブサイドカー
 - Probe（startup、liveness、readiness）
 - ライフサイクルフックと終了処理（SIGTERM、preStop、猶予期間）
-  - Serviceから外れるタイミングとの競合を予告する（9章で回収）
+  - Serviceから外れるタイミングとの競合を予告する（7章で回収）
 - restartPolicyとCrashLoopBackOff
-- Readiness Gateの仕組み（10章で回収）
+- Readiness Gateの仕組み（8章で回収）
 - サイドカーが自動で注入される現象を紹介する（11章で種明かし）
 - 拡張ポイント: Readiness Gate
 - クラウド: スポットインスタンスの中断とGraceful Node Shutdown
@@ -112,25 +112,48 @@
 - 拡張ポイント: Scheduling Frameworkのプラグイン、Scheduling Gate
 - クラウド: ノードプールとインスタンスタイプ、ゾーン分散、スポットインスタンスの使い分け
 
-### 第3部 ストレージとデバイス
+### 第3部 ネットワーク
 
-趣旨: Podの外にあるものを要求し、割り当ててもらう仕組みを扱う。7章で「要求と実体を分けて、紐付ける」形を説明し、8章で同じ形がGPUなどのデバイスにも使われていることを示す。どちらもスケジューリング（6章）が前提になる。
+趣旨: 動いているPodにどうやってアクセスするかを扱う。4章の「Podを作り直すとIPアドレスが変わる」という性質から、Serviceが必要な理由につなげる。
 
-#### 7章 ストレージ（約15p）
+#### 7章 クラスター内ネットワーク（約25p）
+
+- Kubernetesのネットワークモデル（すべてのPodが互いに通信できる）
+- CNIによるPodへのIP割り当て（4章のpauseコンテナの回収）
+- Service、EndpointSlice、kube-proxy
+- クラスター内DNS
+- readinessとEndpointSliceの関係、終了時の競合（5章の回収）
+- 拡張ポイント: CNI
+- クラウド: VPCネイティブなCNI（PodのIPがVPCのIPになる）と、オーバーレイ方式との違い
+
+#### 8章 クラスター外との通信とNetwork Policy（約20p）
+
+- NodePortと `type: LoadBalancer`
+- IngressとGateway API
+- Egress（外部への通信、NAT、Egress Gateway）
+- Network Policy（実装はCNIによって決まる）
+- 拡張ポイント: IngressやGateway APIを実装するコントローラー
+- クラウド: cloud-controller-managerによるLBの作成。LBのコントローラーがReadiness Gateを使い、LBに登録されるまでPodをReadyにしない例（5章の回収。ローリングアップデートで新しいPodがLBに登録される前に古いPodが消える問題を防ぐ）
+
+### 第4部 ストレージとデバイス
+
+趣旨: Podの外にあるものを要求し、割り当ててもらう仕組みを扱う。9章で「要求と実体を分けて、紐付ける」形を説明し、10章で同じ形がGPUなどのデバイスにも使われていることを示す。どちらもスケジューリング（6章）が前提になるが、間にネットワークの部が入るので、各章の冒頭で6章を短く振り返る。
+
+#### 9章 ストレージ（約15p）
 
 - Volume、PV、PVC、StorageClass、動的プロビジョニング
 - CSIの流れ（作成 → アタッチ → マウント）を、Reconciliationループの観点で追う
 - `WaitForFirstConsumer` によるスケジューラーとの連携
-- StatefulSet（安定したID、volumeClaimTemplates）
+- StatefulSet（安定したID、volumeClaimTemplates）。安定したIDは、Headless ServiceとクラスターDNSで実現される（7章が前提）
 - 拡張ポイント: CSI
-  - ストレージ周りの拡張ポイントを必ず取り上げる。CSIドライバーで対応するストレージを増やせること、ドライバーが受け持つ範囲（ボリュームの作成、ノードへのアタッチ、マウント）、StorageClassでドライバーを選ぶことを説明する。4章のボリュームの節で「第7章で紹介する」と予告している
+  - ストレージ周りの拡張ポイントを必ず取り上げる。CSIドライバーで対応するストレージを増やせること、ドライバーが受け持つ範囲（ボリュームの作成、ノードへのアタッチ、マウント）、StorageClassでドライバーを選ぶことを説明する。4章のボリュームの節で「第9章で紹介する」と予告している
 - クラウド: ブロックストレージとゾーン制約、ファイルストレージ
 
-#### 8章 デバイス（約10p）
+#### 10章 デバイス（約10p）
 
 - Device Plugin: GPUを個数で数える仕組みとその限界（属性で選べない、共有や分割ができない）
 - DRA: ResourceClaim、DeviceClass、ResourceSlice
-  - 下のストレージとの対応表で説明する（7章の回収）
+  - 下のストレージとの対応表で説明する（9章の回収）
   - ストレージはPVを動的に作れるが、デバイスはノードにあるものを割り当てるだけ。そのためスケジューラーが割り当てを決める
 - 拡張ポイント: Device Plugin、DRA
 - クラウド: GPUインスタンス
@@ -143,27 +166,6 @@
 | ドライバー | CSIドライバー | DRAドライバー |
 | 割り当てを決めるもの | PVコントローラー、provisioner | kube-scheduler |
 | ノードでの準備 | kubelet → CSI（ステージングとマウント） | kubelet → DRAドライバー（CDIでデバイスを注入） |
-
-### 第4部 ネットワーク
-
-#### 9章 クラスター内ネットワーク（約25p）
-
-- Kubernetesのネットワークモデル（すべてのPodが互いに通信できる）
-- CNIによるPodへのIP割り当て（4章のpauseコンテナの回収）
-- Service、EndpointSlice、kube-proxy
-- クラスター内DNS
-- readinessとEndpointSliceの関係、終了時の競合（5章の回収）
-- 拡張ポイント: CNI
-- クラウド: VPCネイティブなCNI（PodのIPがVPCのIPになる）と、オーバーレイ方式との違い
-
-#### 10章 クラスター外との通信とNetwork Policy（約20p）
-
-- NodePortと `type: LoadBalancer`
-- IngressとGateway API
-- Egress（外部への通信、NAT、Egress Gateway）
-- Network Policy（実装はCNIによって決まる）
-- 拡張ポイント: IngressやGateway APIを実装するコントローラー
-- クラウド: cloud-controller-managerによるLBの作成。LBのコントローラーがReadiness Gateを使い、LBに登録されるまでPodをReadyにしない例（5章の回収。ローリングアップデートで新しいPodがLBに登録される前に古いPodが消える問題を防ぐ）
 
 ### 第5部 アクセス制御とマルチテナンシー
 
@@ -189,7 +191,7 @@
 
 - Namespaceで分けるか、クラスターで分けるか
 - RBACによる権限の分離、ResourceQuotaとLimitRange
-- Network Policyによる通信の分離（仕組みは10章、ここでは使い方に絞る）
+- Network Policyによる通信の分離（仕組みは8章、ここでは使い方に絞る）
 - taintとノードプールによるノードの分離
 - Admissionによるポリシーの強制（ラベルやnodeSelectorの付与など）
 - リソース制限の仕組み（4章で簡単に触れたcgroupの詳細。Podとコンテナのcgroupの階層、QoSクラス、limitsを超えたときの振る舞い）。6章のrequests/limitsとの分担は、6章を書くときに整理する
@@ -229,7 +231,7 @@
 | 書き込みに介入する | Mutating/Validating Admission | 11 |
 | 認証・認可をつなぐ | 認証Webhook、認可Webhook | 11 |
 | 判断を差し替える | Schedulerプラグイン、オートスケーラー | 6、13 |
-| ノードの実装を差し替える | CRI、CNI、CSI、Device Plugin、DRA | 4、7、8、9 |
+| ノードの実装を差し替える | CRI、CNI、CSI、Device Plugin、DRA | 4、7、9、10 |
 | 処理の進行に条件を足す | Scheduling Gate、Readiness Gate、Finalizer | 5、6、15 |
 | クラウドとつなぐ | cloud-controller-manager | 2 |
 
@@ -278,12 +280,12 @@
 | 3章 conditions | 5章のReadiness Gate、14章のゲート系の分類 |
 | 3章 metadataのfinalizers、ownerReferences | 15章 |
 | 4章 cgroup | 6章のrequests/limits、12章のリソース制限、13章のHPA |
-| 4章 ネットワークの先にあるストレージのアタッチと、ストレージの拡張ポイント | 7章のCSI |
-| 4章 pauseコンテナ | 9章のCNI |
-| 5章 終了処理の競合 | 9章のEndpointSlice |
-| 5章 Readiness Gate | 10章のLBとの連携 |
+| 4章 ネットワークの先にあるストレージのアタッチと、ストレージの拡張ポイント | 9章のCSI |
+| 4章 pauseコンテナ | 7章のCNI |
+| 5章 終了処理の競合 | 7章のEndpointSlice |
+| 5章 Readiness Gate | 8章のLBとの連携 |
 | 5章 サイドカーの自動注入 | 11章のMutating Admission |
-| 7章 要求と実体を分けて紐付ける形（PVCとPV） | 8章のDRA |
+| 9章 要求と実体を分けて紐付ける形（PVCとPV） | 10章のDRA |
 
 ## 分量の見込み
 
@@ -295,5 +297,5 @@
 
 250〜280ページに抑えたい場合の調整案:
 
-- 9章と10章をまとめる（約−15p）。一番影響の少ない削り方
+- 7章と8章をまとめる（約−15p）。一番影響の少ない削り方
 - 12章を11章の後半に吸収する（約−5p）
