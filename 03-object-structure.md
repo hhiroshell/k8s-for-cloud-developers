@@ -211,7 +211,7 @@ SHORTNAMES列は、kubectlで使える省略名です。`kubectl get deploy`は�
 > **拡張ポイント: CustomResourceDefinition（CRD）**
 > - 付け足せるもの: 新しい種類のオブジェクト（GVK）。追加した種類も、組み込みの種類と同じく`apiVersion`、`kind`、`metadata`、`spec`、`status`の骨組みを持ち、kubectlで読み書きできます。
 > - インターフェース: CustomResourceDefinitionというオブジェクト。これを作成すると、kube-apiserverがその種類のAPIを提供するようになります。独自のAPIサーバーをkube-apiserverの後ろにつなぐ方法（Aggregation Layer）もあります。
-> - CRDは第14章で、拡張ポイントの全体像は第13章で扱います。
+> - CRDは第15章で、拡張ポイントの全体像は第14章で扱います。
 
 
 ## metadata: 名前とNamespace
@@ -383,7 +383,7 @@ kubectl get pods -l app=nginx
 > **拡張ポイント: Readiness Gate**
 > - 付け足せるもの: PodをReady（リクエストを受けられる状態）とみなす条件。Podの`spec.readinessGates`に独自の`type`を書いておくと、その`type`の`condition`が`"True"`になるまで、kubeletはPodをReadyにしません。
 > - インターフェース: Podの`status.conditions`。外部のコントローラーが、独自の`type`の`condition`を書き込みます。
-> - Readiness Gateは第5章で、拡張ポイントの全体像は第13章で扱います。
+> - Readiness Gateは第5章で、拡張ポイントの全体像は第14章で扱います。
 
 ### specやstatusを持たないオブジェクト
 
@@ -723,7 +723,7 @@ Serviceの`spec`には、クラウドごとに異なる細かな設定を書く�
 
 ### クラウドのリソースそのものをオブジェクトにする
 
-ここまでの例は、Kubernetesのオブジェクトにクラウドの情報が書き込まれるものでした。さらに進んで、クラウドのリソースそのものを、独自の種類のオブジェクトとして扱う方法もあります。第1章で紹介したCrossplaneのようなOSSは、データベースやストレージのバケットといったクラウドのリソースを表す種類を追加します。それらのオブジェクトの`spec`にはクラウドのリソースのあるべき状態を書き、`status`にはその記録が書き込まれます。骨組みは、本章で見たものと変わりません。こうした仕組みは、第14章で扱います。
+ここまでの例は、Kubernetesのオブジェクトにクラウドの情報が書き込まれるものでした。さらに進んで、クラウドのリソースそのものを、独自の種類のオブジェクトとして扱う方法もあります。第1章で紹介したCrossplaneのようなOSSは、データベースやストレージのバケットといったクラウドのリソースを表す種類を追加します。それらのオブジェクトの`spec`にはクラウドのリソースのあるべき状態を書き、`status`にはその記録が書き込まれます。骨組みは、本章で見たものと変わりません。こうした仕組みは、第15章で扱います。
 
 
 ## まとめ

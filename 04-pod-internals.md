@@ -320,7 +320,7 @@ kubernetes.io~projected
 
 ボリュームの種類ごとにディレクトリが分かれていて、その下に、ボリュームの名前のディレクトリがあります。たとえば`html`ボリュームの実体は、`kubernetes.io~empty-dir/html`というディレクトリです。
 
-`kubernetes.io~projected`は、web.yamlには書いていないボリュームです。これは、Podの中からkube-apiserverにアクセスするための認証情報（ServiceAccountのトークン）を置くボリュームで、Kubernetesが自動で追加したものです。第3章で、manifestファイルに書いたのはオブジェクトの一部にすぎないことを見ましたが、Podの`spec.volumes`にも、私たちが書いていないボリュームが加わっています。この仕組みは、第10章で扱います。
+`kubernetes.io~projected`は、web.yamlには書いていないボリュームです。これは、Podの中からkube-apiserverにアクセスするための認証情報（ServiceAccountのトークン）を置くボリュームで、Kubernetesが自動で追加したものです。第3章で、manifestファイルに書いたのはオブジェクトの一部にすぎないことを見ましたが、Podの`spec.volumes`にも、私たちが書いていないボリュームが加わっています。この仕組みは、第11章で扱います。
 
 用意されたディレクトリは、コンテナを作るときに、各コンテナの`mountPath`の場所にマウントされます。nginxとwriterは、ノードの同じディレクトリを、それぞれ自分のファイルシステムの別の場所から見ているわけです。そのため、writerが自分のコンテナの中の`/html/index.html`に書いたファイルは、nginxのコンテナからは`/usr/share/nginx/html/index.html`として見えます。これが、1つ目の振る舞いの種明かしです。
 
@@ -591,7 +591,7 @@ kubectl get node kind-worker -o jsonpath='{.spec.podCIDR}{"\n"}'
 
 ネットワークの準備が終わると、コンテナ・ランタイムはサンドボックスのIPアドレスをkubeletに返し、kubeletがPodの`status.podIP`に書き込みます。`kubectl get pod -o wide`のIP列に表示されていたのは、この値です。
 
-なお、CNIプラグインを呼び出しているのは、kubeletではなく、コンテナ・ランタイムです。どのCNIプラグインを使い、Pod同士の通信をどう実現するかは、クラスターによって異なります。Kubernetesのネットワークの仕組みと、拡張ポイントとしてのCNIは、第8章で詳しく扱います。
+なお、CNIプラグインを呼び出しているのは、kubeletではなく、コンテナ・ランタイムです。どのCNIプラグインを使い、Pod同士の通信をどう実現するかは、クラスターによって異なります。Kubernetesのネットワークの仕組みと、拡張ポイントとしてのCNIは、第9章で詳しく扱います。
 
 
 ## cgroup: リソースの制限
@@ -617,7 +617,7 @@ kubectl exec web -c nginx -- cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.ma
 
 Podのcgroupには、Podのコンテナのlimitsの合計が設定されます。コンテナごとの制限に加えて、Pod全体にも枠がはめられているわけです。
 
-もう一方の`requests`は、kube-schedulerがPodを動かすノードを選ぶときに使われます。これは第6章で扱います。また、Podの`resources`の書き方による分類（QoSクラス）や、制限を超えたときの振る舞いなど、リソース制限の詳しい仕組みは、1つのクラスターを複数のチームやアプリで分け合うときに重要になる話題です。第11章のマルチテナンシーの中で、改めて詳しく扱います。
+もう一方の`requests`は、kube-schedulerがPodを動かすノードを選ぶときに使われます。これは第6章で扱います。また、Podの`resources`の書き方による分類（QoSクラス）や、制限を超えたときの振る舞いなど、リソース制限の詳しい仕組みは、1つのクラスターを複数のチームやアプリで分け合うときに重要になる話題です。第12章のマルチテナンシーの中で、改めて詳しく扱います。
 
 
 ## Podの性質: 1つのホストのように振る舞う
@@ -933,7 +933,7 @@ spec:
 > **拡張ポイント: CRI**
 > - 差し替えられるもの: コンテナ・ランタイム。kubeletは、CRIを実装したものであれば、containerdでもCRI-Oでも同じように使えます。その下のOCIランタイムも、RuntimeClassでPodごとに選べます。
 > - インターフェース: Unixソケット経由のgRPC（RuntimeServiceとImageService）。kubeletの設定で、接続するソケットを指定します。
-> - 拡張ポイントの全体像は第13章で扱います。
+> - 拡張ポイントの全体像は第14章で扱います。
 
 
 ## クラウドではどうなっているか
