@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 440" width="800" height="440">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .blue { fill: #1f6f8b; }
+    .hl { fill: #bf6a17; }
+    .w { fill: #ffffff; }
+    .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+    <marker id="arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bf6a17"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="440" rx="8" fill="#ffffff"/>
+  <line x1="150" y1="40" x2="150" y2="404" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="150" y="20" class="md b" text-anchor="middle">削除の指示</text>
+  <text x="150" y="36" class="sm muted" text-anchor="middle">deletionTimestampが設定される</text>
+  <text x="20" y="66" class="sm b" text-anchor="start">Serviceの転送先</text>
+  <text x="20" y="82" class="sm b" text-anchor="start">から外す処理</text>
+  <defs><linearGradient id="g"><stop offset="0" stop-color="#f3c48f"/><stop offset="0.45" stop-color="#f3c48f"/><stop offset="1" stop-color="#f3c48f" stop-opacity="0.08"/></linearGradient></defs>
+  <rect x="150" y="62" width="250" height="26" fill="url(#g)" stroke="#d9822b" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="158" y="79" class="sm b" text-anchor="start">まだリクエストが届くことがある</text>
+  <text x="410" y="72" class="sm hl" text-anchor="start">終わる時刻はノードごとに違い、</text>
+  <text x="410" y="88" class="sm hl" text-anchor="start">SIGTERMとの前後も決まっていない</text>
+  <line x1="20" y1="112" x2="780" y2="112" stroke="#d5dde2" stroke-width="1"/>
+  <text x="20" y="136" class="sm b" text-anchor="start">kubeletの終了処理</text>
+  <text x="156" y="158" class="sm b blue" text-anchor="start">preStopフック</text>
+  <path d="M150,166 H290 V162 L300,174.0 L290,186 V182 H150 z" fill="#1f6f8b"/>
+  <path d="M300,150 V196" stroke="#bf6a17" stroke-width="2" marker-end="url(#arrow-hl)"/>
+  <text x="306" y="148" class="sm b hl" text-anchor="start">SIGTERM</text>
+  <text x="20" y="196" class="sm b" text-anchor="start">アプリのコンテナ</text>
+  <rect x="30" y="204" width="422" height="16" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="20" y="201" width="22" height="22"/>
+  <text x="310" y="194" class="sm" text-anchor="start">処理中のリクエストを終えて、自分で終了する</text>
+  <path d="M446,206 l12,12 m0,-12 l-12,12" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="20" y="272" class="sm b" text-anchor="start">サイドカーコンテナ</text>
+  <rect x="30" y="280" width="530" height="16" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="20" y="277" width="22" height="22"/>
+  <path d="M452,222 V272" stroke="#bf6a17" stroke-width="2" marker-end="url(#arrow-hl)"/>
+  <text x="460" y="266" class="sm b hl" text-anchor="start">SIGTERM</text>
+  <path d="M554,282 l12,12 m0,-12 l-12,12" stroke="#c0392b" stroke-width="2.5"/>
+  <line x1="560" y1="302" x2="560" y2="354" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="568" y="318" class="sm" text-anchor="start">すべて終了すると、</text>
+  <text x="568" y="334" class="sm" text-anchor="start">Podのオブジェクトが</text>
+  <text x="568" y="350" class="sm" text-anchor="start">消える</text>
+  <line x1="700" y1="262" x2="700" y2="404" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="708" y="276" class="sm b" text-anchor="start">SIGKILL</text>
+  <text x="708" y="294" class="sm" text-anchor="start">まだ動いて</text>
+  <text x="708" y="310" class="sm" text-anchor="start">いれば</text>
+  <line x1="150" y1="376" x2="700" y2="376" stroke="#4a5a66" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="425.0" y="368" class="sm b" text-anchor="middle">猶予期間（preStopフックの時間も含む）</text>
+  <text x="425.0" y="396" class="sm mono" text-anchor="middle">terminationGracePeriodSeconds（既定では30秒）</text>
+</svg>

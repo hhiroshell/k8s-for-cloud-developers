@@ -14,7 +14,7 @@
 ### 第2部 Podの仕組み
 
 4. [Podの実体](04-pod-internals.md)
-5. Podのライフサイクル
+5. [Podのライフサイクル](05-pod-lifecycle.md)
 6. スケジューリングとリソース
 7. Podの停止に備える
 
