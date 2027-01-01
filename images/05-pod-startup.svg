@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 480" width="800" height="480">
+  <style>
+    text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; fill: #333; }
+    .sm { font-size: 12px; }
+    .md { font-size: 14px; }
+    .b { font-weight: bold; }
+    .muted { fill: #5f6b75; }
+    .blue { fill: #1f6f8b; }
+    .hl { fill: #bf6a17; }
+    .w { fill: #ffffff; }
+    .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  </style>
+  <defs>
+    <symbol id="cube" viewBox="0 0 24 24">
+      <polygon points="12,1 23,6.5 12,12 1,6.5" fill="#5fb0d0"/>
+      <polygon points="1,6.5 12,12 12,23 1,17.5" fill="#1f6f8b"/>
+      <polygon points="23,6.5 12,12 12,23 23,17.5" fill="#165468"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a66"/>
+    </marker>
+    <marker id="arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bf6a17"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="480" rx="8" fill="#ffffff"/>
+  <text x="26" y="28" class="sm b muted" text-anchor="start">配置と組み立て</text>
+  <text x="142" y="28" class="sm b muted" text-anchor="start">順番に準備</text>
+  <text x="306" y="28" class="sm b muted" text-anchor="start">コンテナの起動</text>
+  <text x="400" y="28" class="sm b muted" text-anchor="start">起動の確認</text>
+  <text x="500" y="28" class="sm b muted" text-anchor="start">状態の確認を続ける</text>
+  <line x1="136" y1="16" x2="136" y2="366" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="300" y1="16" x2="300" y2="366" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="394" y1="16" x2="394" y2="366" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="494" y1="16" x2="494" y2="366" stroke="#8a9aa6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="20" y="44" width="106" height="316" rx="8" fill="#f4f6f8" stroke="#8a9aa6" stroke-width="1.2"/>
+  <text x="73" y="176" class="sm" text-anchor="middle">ノードの割り当て</text>
+  <text x="73" y="196" class="sm" text-anchor="middle">ボリューム</text>
+  <text x="73" y="216" class="sm" text-anchor="middle">サンドボックス</text>
+  <text x="73" y="236" class="sm" text-anchor="middle">など</text>
+  <text x="73" y="262" class="sm muted" text-anchor="middle">（第4章）</text>
+  <text x="142" y="58" class="sm b" text-anchor="start">initコンテナ</text>
+  <path d="M146,74 H182 V70 L192,82.0 L182,94 V90 H146 z" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="140" y="71" width="22" height="22"/>
+  <path d="M196,74 H234 V70 L244,82.0 L234,94 V90 H196 z" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="190" y="71" width="22" height="22"/>
+  <text x="274" y="101" class="sm b halo" text-anchor="start">サイドカーコンテナ（起動したまま動き続ける）</text>
+  <path d="M254,110 H770 V106 L780,118.0 L770,130 V126 H254 z" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="248" y="107" width="22" height="22"/>
+  <text x="334" y="148" class="sm b halo" text-anchor="start">アプリのコンテナ（ENTRYPOINT）</text>
+  <path d="M310,156 H770 V152 L780,164.0 L770,176 V172 H310 z" fill="#9cc6d8"/>
+  <use xlink:href="#cube" href="#cube" x="304" y="153" width="22" height="22"/>
+  <path d="M310,182 H384 V178 L394,190.0 L384,202 V198 H310 z" fill="#1f6f8b"/>
+  <text x="310" y="216" class="sm b blue halo" text-anchor="start">postStartフック</text>
+  <circle cx="412" cy="242" r="9" fill="#f4f6f8" stroke="#b9c3ca" stroke-width="1.5"/>
+  <path d="M409,239 l6,6 M415,239 l-6,6" stroke="#8a9aa6" stroke-width="1.6"/>
+  <circle cx="440" cy="242" r="9" fill="#f4f6f8" stroke="#b9c3ca" stroke-width="1.5"/>
+  <path d="M437,239 l6,6 M443,239 l-6,6" stroke="#8a9aa6" stroke-width="1.6"/>
+  <circle cx="468" cy="242" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M464,242 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <text x="402" y="268" class="sm b" text-anchor="start">startup probe</text>
+  <circle cx="512" cy="294" r="9" fill="#f4f6f8" stroke="#b9c3ca" stroke-width="1.5"/>
+  <path d="M509,291 l6,6 M515,291 l-6,6" stroke="#8a9aa6" stroke-width="1.6"/>
+  <circle cx="540" cy="294" r="9" fill="#f4f6f8" stroke="#b9c3ca" stroke-width="1.5"/>
+  <path d="M537,291 l6,6 M543,291 l-6,6" stroke="#8a9aa6" stroke-width="1.6"/>
+  <circle cx="572" cy="294" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M568,294 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="610" cy="294" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M606,294 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="648" cy="294" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M644,294 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="686" cy="294" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M682,294 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="724" cy="294" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M720,294 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <text x="594" y="320" class="sm b" text-anchor="start">readiness probe</text>
+  <circle cx="512" cy="340" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M508,340 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="572" cy="340" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M568,340 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="648" cy="340" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M644,340 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <circle cx="724" cy="340" r="9" fill="#e6f3ea" stroke="#3f8f5f" stroke-width="1.5"/>
+  <path d="M720,340 l3,3.5 l5.5,-6.5" fill="none" stroke="#3f8f5f" stroke-width="2"/>
+  <text x="594" y="366" class="sm b" text-anchor="start">liveness probe</text>
+  <line x1="583" y1="40" x2="583" y2="458" stroke="#bf6a17" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="590" y="54" class="md b hl" text-anchor="start">Ready</text>
+  <text x="590" y="72" class="sm hl" text-anchor="start">Serviceからリクエストが</text>
+  <text x="590" y="88" class="sm hl" text-anchor="start">届き始める</text>
+  <text x="20" y="396" class="sm b muted" text-anchor="start">PodのphaseとReadyの変化</text>
+  <rect x="20" y="404" width="374" height="24" fill="#dde6ec" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="207.0" y="420.5" class="sm b" text-anchor="middle">phase: Pending</text>
+  <rect x="394" y="404" width="386" height="24" fill="#9cc6d8" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="587.0" y="420.5" class="sm b" text-anchor="middle">phase: Running</text>
+  <rect x="20" y="432" width="563" height="24" fill="#dde6ec" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="301.5" y="448.5" class="sm b" text-anchor="middle">Ready: False</text>
+  <rect x="583" y="432" width="197" height="24" fill="#f3c48f" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="681.5" y="448.5" class="sm b" text-anchor="middle">Ready: True</text>
+</svg>
